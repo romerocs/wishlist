@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import LayoutCenter from "../../components/LayoutCenter.vue";
-import ListView from "../../components/ListView.vue";
+import LayoutCenter from "../../components/LayoutCenter";
+import ListView from "../../components/ListView";
 import supabase from "../../utilities/supabase";
 
 const { list: id } = Astro.params;
@@ -25,7 +25,7 @@ const title = list.list_name;
   <main style="margin-bottom: var(--s12);">
     <LayoutCenter maxWidth="var(--bp-40)">
       <ListView
-        client:only="vue"
+        client:only="react"
         id={Number(id)}
         list={list}
         list_items={list.list_items}

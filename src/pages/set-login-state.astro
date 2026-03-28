@@ -1,7 +1,7 @@
 ---
 const req = Astro.request;
 
-import AuthAppPrototype from "../components/AuthWidget.vue";
+import AuthWidget from "../components/AuthWidget";
 ---
 
 <script is:inline>
@@ -37,4 +37,4 @@ async function setLoginState(req) {
 setLoginState();
 </script>
 
-<AuthAppPrototype client:only="vue" />
+<AuthWidget client:only="react" />

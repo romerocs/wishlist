@@ -1,8 +1,8 @@
 ---
 import { url } from "../utilities/vars";
-import LayoutCluster from "./LayoutCluster.vue";
-import AuthWidget from "./AuthWidget.vue";
-import SVGLogo from "./SVGLogo.vue";
+import LayoutCluster from "./LayoutCluster";
+import AuthWidget from "./AuthWidget";
+import SVGLogo from "./SVGLogo";
 ---
 
 <header>
@@ -10,10 +10,10 @@ import SVGLogo from "./SVGLogo.vue";
     <!-- IF LOGGED OUT, SHOW LOGIN BUTTON -->
     <!-- IF LOGGED IN SHOW DROPDOWN WIDGET -->
     <a href="/" class="home-link">
-      <SVGLogo width="250" />
+      <SVGLogo />
     </a>
 
-    <AuthWidget client:only="vue" url={url} />
+    <AuthWidget client:only="react" url={url} />
   </LayoutCluster>
 </header>
 
