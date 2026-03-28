@@ -8,20 +8,20 @@
     "build": "astro build"
   },
   "devDependencies": {
-    "@astrojs/netlify": "^3.0.1",
-    "astro": "^3.0.0",
+    "@astrojs/netlify": "^7.0.5",
+    "astro": "^6.1.1",
     "gray-matter": "^4.0.3",
-    "netlify-cli": "^15.8.1",
+    "netlify-cli": "^24.8.1",
     "sass": "^1.63.6"
   },
   "dependencies": {
-    "@astrojs/react": "^3.0.0",
+    "@astrojs/react": "^4.4.2",
     "@supabase/supabase-js": "^2.29.0",
-    "@types/react": "^18.2.0",
-    "@types/react-dom": "^18.2.0",
-    "cookie": "^0.5.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "cookie": "^1.1.1",
     "dotenv": "^16.3.1",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
   }
 }
