@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { styled } from 'styled-components';
 import supabase from '../utilities/supabase';
 import { priorityMap, priorityMapToText, sortOptions, filterOptions } from '../utilities/vars';
 import ActionItem from './ActionItem';
@@ -15,6 +16,74 @@ import PriorityDropdown from './PriorityDropdown';
 import AppItem from './AppItem';
 import { AppProvider } from './store';
 import type { PriorityValue } from './store';
+
+const PriceField = styled.div`
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: var(--padding-input);
+    translate: 0 -50%;
+    width: 16px;
+    height: 16px;
+    background-image: var(--icon-dollar-sign);
+    background-size: cover;
+  }
+
+  input {
+    padding-left: 30px;
+  }
+`;
+
+const PurchasedCheckbox = styled(ActionItem)`
+  --purchased-checkbox-color: var(--grass-green);
+  --color-hollow-button-border: var(--purchased-checkbox-color);
+  position: relative;
+  color: var(--hunter-green);
+  padding: var(--s1) var(--action-item-inline-padding);
+  gap: 8px;
+
+  input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 15px;
+    border: 1px solid var(--purchased-checkbox-color);
+  }
+
+  input::before {
+    content: "";
+    display: block;
+    background-image: var(--icon-checkmark);
+    background-size: 90%;
+    background-color: var(--purchased-checkbox-color);
+    opacity: 0;
+  }
+
+  input:checked::before {
+    opacity: 1;
+  }
+`;
+
+const ButtonSave = styled.button`
+  flex-basis: 100%;
+`;
+
+const EmptyState = styled(AppItem)`
+  display: grid;
+  place-content: center;
+  font-size: var(--s4);
+  aspect-ratio: 2/1;
+  text-align: center;
+`;
+
+const Emoji = styled.div`
+  font-size: var(--s9);
+  line-height: 1;
+`;
 
 interface ListItemData {
   id: number;
@@ -234,7 +303,7 @@ function ListViewInner({ id, list, list_items }: Props) {
                 onChange={(e) => currentItem && setCurrentItem({ ...currentItem, list_item_url: e.target.value })}
               />
             </div>
-            <div className="price">
+            <PriceField>
               <input
                 type="number"
                 step="0.01"
@@ -245,7 +314,7 @@ function ListViewInner({ id, list, list_items }: Props) {
                   currentItem && setCurrentItem({ ...currentItem, list_item_price: Number(e.target.value) })
                 }
               />
-            </div>
+            </PriceField>
             <div>
               <textarea
                 rows={10}
@@ -256,7 +325,7 @@ function ListViewInner({ id, list, list_items }: Props) {
                 }
               />
             </div>
-            <ActionItem className="purchased-checkbox">
+            <PurchasedCheckbox>
               <input
                 type="checkbox"
                 checked={Boolean(currentItem?.list_item_is_purchased)}
@@ -265,10 +334,10 @@ function ListViewInner({ id, list, list_items }: Props) {
                 }
               />
               Mark as purchased
-            </ActionItem>
-            <button className="button button-save" onClick={editListItemSubmit}>
+            </PurchasedCheckbox>
+            <ButtonSave className="button" onClick={editListItemSubmit}>
               Save
-            </button>
+            </ButtonSave>
           </LayoutStack>
         </div>
       </SidePane>
@@ -303,7 +372,7 @@ function ListViewInner({ id, list, list_items }: Props) {
                 onChange={(e) => setItemToAdd((prev) => ({ ...prev, list_item_url: e.target.value }))}
               />
             </div>
-            <div className="price">
+            <PriceField>
               <input
                 type="number"
                 step="0.01"
@@ -314,7 +383,7 @@ function ListViewInner({ id, list, list_items }: Props) {
                   setItemToAdd((prev) => ({ ...prev, list_item_price: Number(e.target.value) }))
                 }
               />
-            </div>
+            </PriceField>
             <div>
               <textarea
                 rows={10}
@@ -325,9 +394,9 @@ function ListViewInner({ id, list, list_items }: Props) {
                 }
               />
             </div>
-            <button className="button button-save" onClick={addListItemSubmit}>
+            <ButtonSave className="button" onClick={addListItemSubmit}>
               Save
-            </button>
+            </ButtonSave>
           </LayoutStack>
         </div>
       </SidePane>
@@ -362,12 +431,12 @@ function ListViewInner({ id, list, list_items }: Props) {
                 />
               ))
             ) : (
-              <AppItem className="empty-state">
+              <EmptyState>
                 <LayoutStack>
-                  <div className="emoji">😢</div>
+                  <Emoji>😢</Emoji>
                   <div>No Results</div>
                 </LayoutStack>
-              </AppItem>
+              </EmptyState>
             )}
           </LayoutStack>
         </LayoutStack>

@@ -1,8 +1,40 @@
 import { useState, useEffect, useRef } from 'react';
+import { styled } from 'styled-components';
 import supabase from '../utilities/supabase';
 import LayoutCluster from './LayoutCluster';
 import AppItem from './AppItem';
 import SVGChevron from './SVGChevron';
+
+const Widget = styled.div`
+  position: relative;
+`;
+
+const Popover = styled.div`
+  aspect-ratio: 2/1;
+  translate: 0 var(--s-1);
+  opacity: 0;
+  position: absolute;
+  width: 100%;
+`;
+
+const PopoverPane = styled(AppItem)`
+  padding: var(--s3);
+  height: 100%;
+`;
+
+const BtnProfile = styled.button`
+  font-size: var(--s-1);
+  font-weight: 700;
+  padding: var(--s-1) var(--s1);
+`;
+
+const Avatar = styled.img`
+  background-color: gray;
+  width: 35px;
+  height: 35px;
+  border-radius: 100%;
+  overflow: hidden;
+`;
 
 interface Props {
   url?: string;
@@ -78,27 +110,27 @@ export default function AuthWidget({ url }: Props) {
   }
 
   return (
-    <div className="widget">
+    <Widget>
       {loggedIn ? (
         <div>
-          <button className="btn-profile" aria-label="Toggle profile menu" onClick={toggleVisibility}>
+          <BtnProfile aria-label="Toggle profile menu" onClick={toggleVisibility}>
             <LayoutCluster gap="var(--s-3)">
-              <img className="avatar" src={avatarImg} alt="" referrerPolicy="no-referrer" />
+              <Avatar src={avatarImg} alt="" referrerPolicy="no-referrer" />
               <span>Hi, {name}</span>
               <SVGChevron width="10px" />
             </LayoutCluster>
-          </button>
+          </BtnProfile>
 
           {panelVisible && (
-            <div className="popover" ref={popoverRef}>
-              <AppItem className="popover-pane">
+            <Popover ref={popoverRef}>
+              <PopoverPane>
                 <LayoutCluster justify="center" style={{ height: '100%' }}>
                   <button className="button" style={{ '--btn-width': '100%' } as React.CSSProperties} onClick={logOut}>
                     Sign Out
                   </button>
                 </LayoutCluster>
-              </AppItem>
-            </div>
+              </PopoverPane>
+            </Popover>
           )}
         </div>
       ) : (
@@ -108,6 +140,6 @@ export default function AuthWidget({ url }: Props) {
           </button>
         </div>
       )}
-    </div>
+    </Widget>
   );
 }

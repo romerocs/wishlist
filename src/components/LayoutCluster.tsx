@@ -1,4 +1,13 @@
 import type { ReactNode, CSSProperties } from 'react';
+import { styled } from 'styled-components';
+
+const LayoutClusterStyle = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: initial;
+  align-items: center;
+  gap: 1rem;
+`;
 
 interface Props {
   children: ReactNode;
@@ -26,11 +35,11 @@ export default function LayoutCluster({
   } as CSSProperties;
 
   return (
-    <div
+    <LayoutClusterStyle
       className={`l-cluster${className ? ` ${className}` : ''}`}
       style={cssVars}
     >
       {children}
-    </div>
+    </LayoutClusterStyle>
   );
 }

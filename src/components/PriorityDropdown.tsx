@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { styled } from 'styled-components';
 import { useAppStore, type PriorityValue } from './store';
 import PriorityLabel from './PriorityLabel';
 import AppItem from './AppItem';
@@ -14,6 +15,47 @@ interface Props {
   priority?: PriorityValue;
   onPriorityChange?: (priority: PriorityValue) => void;
 }
+
+const DropdownWrapper = styled.div`
+  position: relative;
+  font-size: var(--s-1);
+`;
+
+const DropdownButton = styled(ActionItem)`
+  &.-disabled {
+    background-color: var(--color-disabled-background);
+  }
+
+  position: relative;
+  padding-inline: 0;
+  background-color: var(--white);
+
+  button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--gap-action-inputs-column);
+  }
+`;
+
+const DropdownPane = styled(AppItem)`
+  position: absolute;
+  z-index: 2;
+  background-color: var(--white);
+  width: 100%;
+  margin-top: 4px;
+  border-radius: var(--border-radius-button);
+  border-color: var(--color-hollow-button-border);
+
+  & > * {
+    padding: 10px 8px;
+    border-top: 1px solid var(--app-item-border-color);
+  }
+
+  & > *:first-child {
+    border-top: none;
+  }
+`;
 
 export default function PriorityDropdown({
   type,
@@ -35,16 +77,16 @@ export default function PriorityDropdown({
   }
 
   return (
-    <div className="priority-dropdown-wrapper">
-      <ActionItem className={`priority-dropdown${disabled ? ' -disabled' : ''}`}>
+    <DropdownWrapper>
+      <DropdownButton className={`priority-dropdown${disabled ? ' -disabled' : ''}`}>
         <button onClick={() => setIsOpen((v) => !v)} disabled={disabled}>
           {priority ? <PriorityLabel priority={priority} /> : <span>Set Priority</span>}
           {!disabled && <SVGChevron width="12px" />}
         </button>
-      </ActionItem>
+      </DropdownButton>
 
       {isOpen && (
-        <AppItem
+        <DropdownPane
           role="radiogroup"
           aria-label="Priorities"
           className="priority-dropdown-pane"
@@ -60,8 +102,8 @@ export default function PriorityDropdown({
             priority="low"
             onClick={() => setPriority('low')}
           />
-        </AppItem>
+        </DropdownPane>
       )}
-    </div>
+    </DropdownWrapper>
   );
 }

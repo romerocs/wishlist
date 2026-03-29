@@ -1,4 +1,18 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, CSSProperties } from 'react';
+import { styled } from 'styled-components';
+
+const LayoutCenterStyle = styled.div`
+  --cr-max-width: var(--bp-64);
+
+  box-sizing: content-box;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: var(--cr-max-width);
+  display: flex;
+  flex-direction: column;
+  padding-right: var(--cr-padding, 0);
+  padding-left: var(--cr-padding, 0);
+`;
 
 interface Props {
   children: ReactNode;
@@ -7,13 +21,13 @@ interface Props {
 }
 
 export default function LayoutCenter({ children, maxWidth, padding }: Props) {
-  const style: React.CSSProperties = {};
-  if (maxWidth) (style as Record<string, string>)['--cr-max-width'] = maxWidth;
-  if (padding) (style as Record<string, string>)['--cr-padding'] = padding;
+  const style: Record<string, string> = {};
+  if (maxWidth) style['--cr-max-width'] = maxWidth;
+  if (padding) style['--cr-padding'] = padding;
 
   return (
-    <div className="l-center" style={style}>
+    <LayoutCenterStyle className="l-center" style={style as CSSProperties}>
       {children}
-    </div>
+    </LayoutCenterStyle>
   );
 }

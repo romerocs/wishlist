@@ -5,36 +5,33 @@ import AuthWidget from "../components/AuthWidget";
 ---
 
 <script is:inline>
+  async function setLoginState(req) {
+    const vals = window.location.hash
+      .substring(1)
+      .split("&")
+      .map((kv) => kv.split("="));
+    const hashParameters = new Map(vals);
 
-async function setLoginState(req) {
+    const access_token = hashParameters.get("access_token");
+    const refresh_token = hashParameters.get("refresh_token");
 
+    const data = await fetch("/api/login", {
+      method: "POST",
+      headers: new Headers({ "Content-Type": "application/json" }),
+      credentials: "same-origin",
+      body: JSON.stringify({
+        access_token: access_token,
+        expires_in: hashParameters.get("expires_in"),
+        refresh_token: refresh_token,
+      }),
+    });
 
-  const vals = window.location.hash
-    .substring(1)
-    .split("&")
-    .map((kv) => kv.split("="));
-  const hashParameters = new Map(vals);
-
-  const access_token = hashParameters.get("access_token");
-  const refresh_token = hashParameters.get("refresh_token");
-  
-  const data = await fetch("/api/login", {
-    method: "POST",
-    headers: new Headers({ "Content-Type": "application/json" }),
-    credentials: "same-origin",
-    body: JSON.stringify({
-      access_token: access_token,
-      expires_in: hashParameters.get("expires_in"),
-      refresh_token: refresh_token,
-    }),
-  });
-
-  if (data.ok) {
-    window.location.href = "/";
+    if (data.ok) {
+      window.location.href = "/";
+    }
   }
-}
 
-setLoginState();
+  setLoginState();
 </script>
 
 <AuthWidget client:only="react" />

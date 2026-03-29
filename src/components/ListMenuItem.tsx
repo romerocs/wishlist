@@ -1,3 +1,4 @@
+import { styled } from 'styled-components';
 import { listPath } from '../utilities/vars';
 import LayoutCluster from './LayoutCluster';
 import AppItem from './AppItem';
@@ -20,22 +21,40 @@ interface Props {
   onEdit: (index: number) => void;
 }
 
+const ListMenuItemStyle = styled(AppItem)`
+  padding: var(--s3) var(--padding-inline-app-item);
+`;
+
+const Indicator = styled.div`
+  margin-right: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 22px;
+  background-color: var(--gray-15);
+  color: var(--gray-65);
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: var(--s-2);
+`;
+
 export default function ListMenuItem({ name, id, listItems, index, logged_in, onDelete, onEdit }: Props) {
   const unpurchased = listItems.filter((item) => item.list_item_is_purchased !== true);
   const itemCount = unpurchased.length;
   const url = `${listPath}${id}`;
 
   return (
-    <AppItem className="list-menu-item">
+    <ListMenuItemStyle className="list-menu-item">
       <LayoutCluster justify="space-between">
         <h3>{name}</h3>
-        <div className="indicator">{itemCount}</div>
+        <Indicator className="indicator">{itemCount}</Indicator>
         <LayoutCluster>
           {logged_in && <ButtonEdit onClick={() => onEdit(index)} />}
           {logged_in && <ButtonDelete onClick={() => onDelete(index)} />}
           <ButtonLinkList url={url} />
         </LayoutCluster>
       </LayoutCluster>
-    </AppItem>
+    </ListMenuItemStyle>
   );
 }
