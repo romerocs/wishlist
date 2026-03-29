@@ -6,11 +6,11 @@ import SVGLogo from "./SVGLogo";
 ---
 
 <header>
-  <LayoutCluster justify="space-between">
+  <LayoutCluster client:only="react" justify="space-between">
     <!-- IF LOGGED OUT, SHOW LOGIN BUTTON -->
     <!-- IF LOGGED IN SHOW DROPDOWN WIDGET -->
     <a href="/" class="home-link">
-      <SVGLogo />
+      <SVGLogo client:only="react" />
     </a>
 
     <AuthWidget client:only="react" url={url} />

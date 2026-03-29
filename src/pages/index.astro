@@ -12,7 +12,7 @@ const { data: lists, error } = await supabase.from("lists").select(`
 ---
 
 <Layout title="Wishlist">
-  <LayoutCenter maxWidth="var(--bp-40)">
+  <LayoutCenter client:only="react" maxWidth="var(--bp-40)">
     <ListMenu client:only="react" url={url} lists_server_side={lists ?? []} />
   </LayoutCenter>
 </Layout>

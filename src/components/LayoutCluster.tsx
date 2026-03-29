@@ -1,12 +1,17 @@
 import type { ReactNode, CSSProperties } from 'react';
 import { styled } from 'styled-components';
 
-const LayoutClusterStyle = styled.div`
+
+const LayoutClusterStyle = styled.div<{
+  $justify: React.CSSProperties['justifyContent'],
+  $align: React.CSSProperties['alignItems'],
+  $gap: string
+}>`
   display: flex;
   flex-wrap: wrap;
-  justify-content: initial;
-  align-items: center;
-  gap: 1rem;
+  justify-content: ${props => props.$justify};
+  align-items: ${props => props.$align};
+  gap: ${props => props.$gap};
 `;
 
 interface Props {
@@ -14,9 +19,6 @@ interface Props {
   justify?: string;
   align?: string;
   gap?: string;
-  padding?: string;
-  className?: string;
-  style?: CSSProperties;
 }
 
 export default function LayoutCluster({
@@ -24,20 +26,10 @@ export default function LayoutCluster({
   justify = 'flex-start',
   align = 'center',
   gap = 'var(--s0)',
-  className,
-  style,
 }: Props) {
-  const cssVars = {
-    '--cl-justify': justify,
-    '--cl-align': align,
-    '--cl-gap': gap,
-    ...style,
-  } as CSSProperties;
 
   return (
-    <LayoutClusterStyle
-      className={`l-cluster${className ? ` ${className}` : ''}`}
-      style={cssVars}
+    <LayoutClusterStyle $justify={justify} $align={align} $gap={gap}
     >
       {children}
     </LayoutClusterStyle>

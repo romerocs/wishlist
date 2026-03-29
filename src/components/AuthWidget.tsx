@@ -4,6 +4,7 @@ import supabase from '../utilities/supabase';
 import LayoutCluster from './LayoutCluster';
 import AppItem from './AppItem';
 import SVGChevron from './SVGChevron';
+import Button from './Button';
 
 const Widget = styled.div`
   position: relative;
@@ -135,9 +136,9 @@ export default function AuthWidget({ url }: Props) {
         </div>
       ) : (
         <div>
-          <button className="button" onClick={signInWithGoogle}>
+          <Button onClick={signInWithGoogle}>
             Sign In
-          </button>
+          </Button>
         </div>
       )}
     </Widget>
