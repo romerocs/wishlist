@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import supabase from '../utilities/supabase';
 import Button from './Button';
 import LayoutStack from './LayoutStack';
-import LayoutCluster from './LayoutCluster';
 import SVGTrash from './SVGTrash';
 import SVGPlus from './SVGPlus';
 import ListMenuItem from './ListMenuItem';
@@ -117,9 +116,9 @@ export default function ListMenu({ lists_server_side, url }: Props) {
             onChange={(e) => setListName(e.target.value)}
             placeholder="List name"
           />
-          <button className="button" onClick={addList}>
+          <Button onClick={addList}>
             Add List
-          </button>
+          </Button>
         </LayoutStack>
       </Modal>
 
@@ -130,9 +129,9 @@ export default function ListMenu({ lists_server_side, url }: Props) {
             onChange={(e) => setListName(e.target.value)}
             placeholder="Raindrops on roses"
           />
-          <button className="button" onClick={editList}>
+          <Button onClick={editList}>
             Save
-          </button>
+          </Button>
         </LayoutStack>
       </Modal>
 
@@ -141,9 +140,9 @@ export default function ListMenu({ lists_server_side, url }: Props) {
           <p>
             Delete <b>{listName}</b>?
           </p>
-          <button className="button" onClick={deleteList}>
+          <Button onClick={deleteList}>
             <SVGTrash />
-          </button>
+          </Button>
         </LayoutStack>
       </Modal>
 
@@ -151,10 +150,8 @@ export default function ListMenu({ lists_server_side, url }: Props) {
         <LayoutStack gap="var(--s-2)">
           {loggedIn && (
             <Button onClick={openAddListModal} style={{ marginLeft: 'auto' }}>
-              <LayoutCluster justify="center">
-                <span>Add List</span>
-                <SVGPlus />
-              </LayoutCluster>
+              <span>Add List</span>
+              <SVGPlus />
             </Button>
           )}
           {lists.map((list, index) => (

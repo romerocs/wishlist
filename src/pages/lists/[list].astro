@@ -23,10 +23,10 @@ const title = list.list_name;
 
 <Layout title={title}>
   <main style="margin-bottom: var(--s12);">
-    <LayoutCenter maxWidth="var(--bp-40)">
+    <LayoutCenter client:only="react" maxWidth="var(--bp-40)">
       <ListView
         client:only="react"
-        id={Number(id)}
+        list_id={Number(id)}
         list={list}
         list_items={list.list_items}
       />

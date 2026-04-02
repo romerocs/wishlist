@@ -45,7 +45,7 @@ export default function AuthWidget({ url }: Props) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [name, setName] = useState('');
   const [avatarImg, setAvatarImg] = useState('');
-  const [panelVisible, setPanelVisible] = useState(false);
+  const [panelVisible, setPanelVisible] = useState<boolean>(false);
   const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -64,16 +64,16 @@ export default function AuthWidget({ url }: Props) {
     init();
   }, []);
 
-  useEffect(() => {
-    function outsideClickHandler(e: MouseEvent) {
-      const target = e.target as Element;
-      if (!target.closest('.widget') && panelVisible) {
-        setPanelVisible(false);
-      }
-    }
-    document.addEventListener('click', outsideClickHandler);
-    return () => document.removeEventListener('click', outsideClickHandler);
-  }, [panelVisible]);
+  // useEffect(() => {
+  //   function outsideClickHandler(e: MouseEvent) {
+  //     const target = e.target as Element;
+  //     if (!target.closest('.widget') && panelVisible) {
+  //       setPanelVisible(false);
+  //     }
+  //   }
+  //   document.addEventListener('click', outsideClickHandler);
+  //   return () => document.removeEventListener('click', outsideClickHandler);
+  // }, [panelVisible]);
 
   async function signInWithGoogle() {
     await supabase.auth.signInWithOAuth({
@@ -125,10 +125,10 @@ export default function AuthWidget({ url }: Props) {
           {panelVisible && (
             <Popover ref={popoverRef}>
               <PopoverPane>
-                <LayoutCluster justify="center" style={{ height: '100%' }}>
-                  <button className="button" style={{ '--btn-width': '100%' } as React.CSSProperties} onClick={logOut}>
+                <LayoutCluster justify="center">
+                  <Button style={{ '--btn-width': '100%' } as React.CSSProperties} onClick={logOut}>
                     Sign Out
-                  </button>
+                  </Button>
                 </LayoutCluster>
               </PopoverPane>
             </Popover>

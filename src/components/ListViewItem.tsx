@@ -3,6 +3,8 @@ import { priorityMapToText } from '../utilities/vars';
 import LayoutStack from './LayoutStack';
 import LayoutCluster from './LayoutCluster';
 import AppItem from './AppItem';
+import ButtonLink from './ButtonLink';
+
 
 const ListItemStyle = styled(AppItem)`
   header {
@@ -27,20 +29,10 @@ import SVGArrowRight from './SVGArrowRight';
 import PriorityDropdown from './PriorityDropdown';
 import PriorityLabel from './PriorityLabel';
 import type { PriorityValue } from './store';
-
-interface ListItem {
-  id: number;
-  list_item_name: string;
-  list_item_description?: string;
-  list_item_url?: string;
-  list_item_price?: number | string;
-  list_item_is_priority: boolean;
-  list_item_is_purchased?: boolean;
-  [key: string]: unknown;
-}
+import type { ListItemData } from './ListView';
 
 interface Props {
-  item: ListItem;
+  item: ListItemData;
   index: number;
   logged_in: boolean;
   onEdit: (index: number) => void;
@@ -74,15 +66,14 @@ export default function ListViewItem({ item, index, logged_in, onEdit, onDelete,
           <h2>{item.list_item_name}</h2>
           {item.list_item_description && <p>{item.list_item_description}</p>}
           {item.list_item_url && (
-            <PriceButton
+            <ButtonLink
               href={item.list_item_url}
-              target="_blank"
-              className="button"
+              openInNewWindow={true}
               style={{ marginRight: 'auto' }}
             >
               {item.list_item_price && <span>${item.list_item_price}</span>}
               <SVGArrowRight style={{ translate: '0 2px' } as React.CSSProperties} />
-            </PriceButton>
+            </ButtonLink>
           )}
         </LayoutStack>
       </div>

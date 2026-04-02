@@ -68,10 +68,6 @@ const PurchasedCheckbox = styled(ActionItem)`
   }
 `;
 
-const ButtonSave = styled.button`
-  flex-basis: 100%;
-`;
-
 const EmptyState = styled(AppItem)`
   display: grid;
   place-content: center;
@@ -89,37 +85,43 @@ interface ListItemData {
   id: number;
   list_id: number;
   list_item_name: string;
-  list_item_description?: string;
+  list_item_description?: string | undefined;
   list_item_url?: string;
-  list_item_price?: number | string;
+  list_item_price?: number | undefined;
   list_item_is_priority: boolean;
-  list_item_is_purchased?: boolean;
-  [key: string]: unknown;
+  list_item_is_purchased: boolean;
 }
+
+type ListItemDataAdded = Omit<ListItemData, 'id'>;
 
 interface ListData {
   list_name: string;
-  [key: string]: unknown;
 }
 
 interface Props {
-  id: number;
+  list_id: number;
   list: ListData;
   list_items: ListItemData[];
 }
 
-function ListViewInner({ id, list, list_items }: Props) {
+function ListViewInner({ list_id, list, list_items }: Props) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [listItems, setListItems] = useState<ListItemData[]>(() => {
     const unpurchased = list_items.filter((i) => i.list_item_is_purchased !== true);
     return unpurchased.sort((a, b) => (a.list_item_is_priority < b.list_item_is_priority ? 1 : -1));
   });
-  const [allItems] = useState<ListItemData[]>(list_items);
+
   const [currentItem, setCurrentItem] = useState<ListItemData | null>(null);
   const [currentItemIndex, setCurrentItemIndex] = useState(0);
+  const [currentItemId, setCurrentItemId] = useState<number>(-1);
+  const [currentItemName, setCurrentItemName] = useState<string | undefined>();
+  const [currentItemUrl, setCurrentItemUrl] = useState<string | undefined>();
+  const [currentItemDescription, setCurrentItemDescription] = useState<string | undefined>();
+  const [currentItemPrice, setCurrentItemPrice] = useState<number | undefined>();
+  const [currentItemIsPriority, setCurrentItemIsPriority] = useState<boolean>(false);
+  const [currentItemIsPurchased, setCurrentItemIsPurchased] = useState<boolean>(false);
+
   const [itemToAdd, setItemToAdd] = useState<Partial<ListItemData>>({});
-  const [filterState, setFilterState] = useState(filterOptions.notpurchased.value);
-  const [sortState, setSortState] = useState(sortOptions.priority_high_low.value);
 
   const deleteModalRef = useRef<HTMLDialogElement>(null);
   const sidePaneEditRef = useRef<HTMLDialogElement>(null);
@@ -133,52 +135,6 @@ function ListViewInner({ id, list, list_items }: Props) {
     init();
   }, []);
 
-  // ─── Sort ────────────────────────────────────────────────────────────────────
-
-  function sort(sortType: string, items: ListItemData[] = listItems): ListItemData[] {
-    setSortState(sortType);
-    const sorted = [...items];
-    switch (sortType) {
-      case sortOptions.priority_low_high.value:
-        sorted.sort((a, b) => Number(a.list_item_is_priority) - Number(b.list_item_is_priority));
-        break;
-      case sortOptions.priority_high_low.value:
-        sorted.sort((a, b) => (a.list_item_is_priority < b.list_item_is_priority ? 1 : -1));
-        break;
-      case sortOptions.price_high_low.value:
-        sorted.sort((a, b) => Number(b.list_item_price ?? 0) - Number(a.list_item_price ?? 0));
-        break;
-      case sortOptions.price_low_high.value:
-        sorted.sort((a, b) => Number(a.list_item_price ?? 0) - Number(b.list_item_price ?? 0));
-        break;
-    }
-    setListItems(sorted);
-    return sorted;
-  }
-
-  function filter(filterType: string) {
-    setFilterState(filterType);
-    let filtered: ListItemData[];
-    switch (filterType) {
-      case 'purchased':
-        filtered = allItems.filter((i) => i.list_item_is_purchased);
-        break;
-      case 'notpurchased':
-        filtered = allItems.filter((i) => !i.list_item_is_purchased);
-        break;
-      case 'link':
-        filtered = allItems.filter((i) => i.list_item_url);
-        break;
-      case 'nolink':
-        filtered = allItems.filter((i) => !i.list_item_url);
-        break;
-      default:
-        filtered = [...allItems];
-    }
-    sort(sortState, filtered);
-  }
-
-  // ─── CRUD ─────────────────────────────────────────────────────────────────────
 
   async function deleteListItem() {
     if (!currentItem) return;
@@ -193,22 +149,54 @@ function ListViewInner({ id, list, list_items }: Props) {
     }
   }
 
+  function unsetCurrentItemState() {
+    setCurrentItemId(-1);
+    setCurrentItemName(undefined);
+    setCurrentItemUrl(undefined);
+    setCurrentItemDescription(undefined);
+    setCurrentItemPrice(undefined);
+    setCurrentItemIsPurchased(false);
+    setCurrentItemIsPriority(false);
+  }
+
   async function editListItemSubmit() {
-    if (!currentItem) return;
+    if (!currentItemName) {
+      throw new Error('Item name cannot be empty');
+    }
+
+    const editedItem: ListItemData = {
+      id: currentItemId,
+      list_id: list_id,
+      list_item_name: currentItemName,
+      list_item_description: currentItemDescription,
+      list_item_price: currentItemPrice,
+      list_item_url: currentItemUrl,
+      list_item_is_purchased: currentItemIsPurchased,
+      list_item_is_priority: currentItemIsPriority
+    }
+
     const { error } = await supabase
       .from('list_items')
-      .update(currentItem)
-      .eq('id', currentItem.id);
+      .update(editedItem)
+      .eq('id', currentItemId);
+
     if (!error) {
+      const listItemsUpdated = [...listItems];
+
+      listItemsUpdated[currentItemIndex] = editedItem;
+
+      setListItems(listItemsUpdated);
+
+      unsetCurrentItemState();
+
       sidePaneEditRef.current?.close();
-      filter(filterState);
     } else {
       console.error(error);
     }
   }
 
   async function addListItemSubmit() {
-    const payload = { ...itemToAdd, list_id: id };
+    const payload = { ...itemToAdd, list_id: list_id };
     const { data, error } = await supabase.from('list_items').insert(payload).select();
     if (!error && data?.[0]) {
       setListItems((prev) => [...prev, data[0] as ListItemData]);
@@ -239,14 +227,35 @@ function ListViewInner({ id, list, list_items }: Props) {
   }
 
   function openAddListPane() {
-    setItemToAdd({});
+    //console.log("fired");
+    //setItemToAdd({});
     sidePaneAddRef.current?.showModal();
   }
 
   function openEditListPane(itemIndex: number) {
-    setCurrentItem({ ...listItems[itemIndex] });
     setCurrentItemIndex(itemIndex);
+    setCurrentItemToEdit(itemIndex);
+
     sidePaneEditRef.current?.showModal();
+  }
+
+
+  function setCurrentItemToEdit(itemIndex: number) {
+    const itemToEdit = listItems[itemIndex];
+
+    setCurrentItemId(itemToEdit.id);
+    setCurrentItemName(itemToEdit.list_item_name);
+    setCurrentItemUrl(itemToEdit.list_item_url);
+    setCurrentItemDescription(itemToEdit.list_item_description);
+
+    setCurrentItemPrice(() => {
+      const currentPriceValue = Number(itemToEdit.list_item_price);
+
+      return currentPriceValue > 0 ? currentPriceValue : undefined;
+    });
+
+    setCurrentItemIsPurchased(itemToEdit.list_item_is_purchased);
+    setCurrentItemIsPriority(itemToEdit.list_item_is_priority);
   }
 
   // ─── Render ───────────────────────────────────────────────────────────────────
@@ -259,15 +268,15 @@ function ListViewInner({ id, list, list_items }: Props) {
           <p>
             Delete <b>{currentItem?.list_item_name}</b>?
           </p>
-          <button className="button" onClick={deleteListItem}>
+          <Button onClick={deleteListItem}>
             <SVGTrash />
-          </button>
+          </Button>
         </LayoutStack>
       </Modal>
 
       {/* Edit pane */}
       <SidePane ref={sidePaneEditRef}>
-        <div>
+        <form>
           <LayoutStack>
             <h2>Edit</h2>
             <PriorityDropdown
@@ -289,57 +298,57 @@ function ListViewInner({ id, list, list_items }: Props) {
               <input
                 type="text"
                 placeholder="Name"
-                disabled={Boolean(currentItem?.list_item_is_purchased)}
-                value={currentItem?.list_item_name ?? ''}
-                onChange={(e) => currentItem && setCurrentItem({ ...currentItem, list_item_name: e.target.value })}
+                id="name"
+                disabled={currentItemIsPurchased}
+                required
+                value={currentItemName}
+                onChange={(e) => setCurrentItemName(e.target.value)}
               />
             </div>
             <div>
               <input
                 type="url"
-                placeholder="https://www.amazon.com"
-                disabled={Boolean(currentItem?.list_item_is_purchased)}
-                value={currentItem?.list_item_url ?? ''}
-                onChange={(e) => currentItem && setCurrentItem({ ...currentItem, list_item_url: e.target.value })}
+                id="url"
+                placeholder="https://www.example.com"
+                disabled={currentItemIsPurchased}
+                value={currentItemUrl}
+                onChange={(e) => setCurrentItemUrl(e.target.value)}
               />
             </div>
             <PriceField>
               <input
                 type="number"
+                id="price"
                 step="0.01"
                 placeholder="20.99"
-                disabled={Boolean(currentItem?.list_item_is_purchased)}
-                value={currentItem?.list_item_price ?? ''}
-                onChange={(e) =>
-                  currentItem && setCurrentItem({ ...currentItem, list_item_price: Number(e.target.value) })
-                }
+                disabled={currentItemIsPurchased}
+                value={currentItemPrice}
+                onChange={(e) => setCurrentItemPrice(Number(e.target.value))}
               />
             </PriceField>
             <div>
               <textarea
                 rows={10}
-                disabled={Boolean(currentItem?.list_item_is_purchased)}
-                value={currentItem?.list_item_description ?? ''}
-                onChange={(e) =>
-                  currentItem && setCurrentItem({ ...currentItem, list_item_description: e.target.value })
-                }
+                id="description"
+                disabled={currentItemIsPurchased}
+                value={currentItemDescription}
+                onChange={(e) => setCurrentItemDescription(e.target.value)}
               />
             </div>
             <PurchasedCheckbox>
               <input
                 type="checkbox"
-                checked={Boolean(currentItem?.list_item_is_purchased)}
-                onChange={(e) =>
-                  currentItem && setCurrentItem({ ...currentItem, list_item_is_purchased: e.target.checked })
-                }
+                id="purchased"
+                checked={currentItemIsPurchased}
+                onChange={(e) => setCurrentItemIsPurchased(Boolean(e.target.value))}
               />
               Mark as purchased
             </PurchasedCheckbox>
-            <ButtonSave className="button" onClick={editListItemSubmit}>
+            <Button onClick={editListItemSubmit} type="submit">
               Save
-            </ButtonSave>
+            </Button>
           </LayoutStack>
-        </div>
+        </form>
       </SidePane>
 
       {/* Add pane */}
@@ -394,9 +403,9 @@ function ListViewInner({ id, list, list_items }: Props) {
                 }
               />
             </div>
-            <ButtonSave className="button" onClick={addListItemSubmit}>
+            <Button onClick={addListItemSubmit}>
               Save
-            </ButtonSave>
+            </Button>
           </LayoutStack>
         </div>
       </SidePane>
@@ -407,9 +416,8 @@ function ListViewInner({ id, list, list_items }: Props) {
           <h1>{list.list_name}</h1>
           <LayoutStack>
             <LayoutCluster align="flex-end">
-              <ListViewFilterSort onSort={sort} onFilter={filter} />
               {loggedIn && (
-                <Button onClick={openAddListPane} style={{ marginLeft: 'auto' }}>
+                <Button onClick={openAddListPane}>
                   <LayoutCluster justify="center">
                     <span>Add Item</span>
                     <SVGPlus />
@@ -425,7 +433,7 @@ function ListViewInner({ id, list, list_items }: Props) {
                   item={item}
                   index={index}
                   logged_in={loggedIn}
-                  onEdit={openEditListPane}
+                  onEdit={() => openEditListPane(index)}
                   onDelete={openDeleteListItemModal}
                   onPriorityChange={handlePriorityChange}
                 />
@@ -453,3 +461,5 @@ export default function ListView(props: Props) {
     </AppProvider>
   );
 }
+
+export type { ListItemData };

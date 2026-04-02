@@ -49,8 +49,8 @@ const SelectWrapper = styled.div`
 
 export default function ListViewFilterSort({ onSort, onFilter }: Props) {
   return (
-    <FilterSortCluster className="list-view-filter-sort">
-      <LayoutStack className="list-view__filter" gap="4px">
+    <FilterSortCluster>
+      <LayoutStack gap="4px">
         <label htmlFor="list-sort">Sort</label>
         <SelectWrapper className="select">
           <select

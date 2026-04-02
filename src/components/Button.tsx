@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
-import { styled } from 'styled-components';
+import { styled, css } from 'styled-components';
 
-const ButtonStyle = styled.button`
+const SharedButtonStyles = css`
   color: var(--gray-1);
   font-weight: 700;
   text-decoration: none;
   text-align: center;
-  display: inline-block;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  display: inline-flex;
   width: var(--btn-width, auto);
   padding: var(--s-1) var(--s0);
   background: linear-gradient(
@@ -28,18 +31,25 @@ const ButtonStyle = styled.button`
     color: var(--color-disabled-text);
     background: var(--color-disabled-background);
   }
+`
+
+const ButtonStyle = styled.button`
+  ${SharedButtonStyles}
 `;
 
 interface Props {
   children: ReactNode;
-  onClick?: () => void;
   style?: React.CSSProperties;
+  type?: 'button' | 'submit' | 'reset';
+  onClick?: () => void;
 }
 
-export default function Button({ children, onClick, style }: Props) {
+export default function Button({ children, style, type = 'button', onClick }: Props) {
   return (
-    <ButtonStyle className="button" onClick={onClick} style={style}>
+    <ButtonStyle onClick={onClick} style={style} type={type}>
       {children}
     </ButtonStyle>
   );
 }
+
+export { SharedButtonStyles };

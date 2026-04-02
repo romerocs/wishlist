@@ -1,4 +1,5 @@
 import { styled } from 'styled-components';
+import { useEffect } from 'react';
 import { listPath } from '../utilities/vars';
 import LayoutCluster from './LayoutCluster';
 import AppItem from './AppItem';
@@ -14,7 +15,7 @@ interface ListItemData {
 interface Props {
   name: string;
   id: number;
-  listItems: ListItemData[];
+  listItems: ListItemData[] | undefined;
   index: number;
   logged_in: boolean;
   onDelete: (index: number) => void;
@@ -40,8 +41,15 @@ const Indicator = styled.div`
 `;
 
 export default function ListMenuItem({ name, id, listItems, index, logged_in, onDelete, onEdit }: Props) {
-  const unpurchased = listItems.filter((item) => item.list_item_is_purchased !== true);
-  const itemCount = unpurchased.length;
+
+  let unpurchased;
+  let itemCount = 0;
+
+  if (listItems !== undefined) {
+    unpurchased = listItems.filter((item) => item.list_item_is_purchased !== true);
+    itemCount = unpurchased.length;
+  }
+
   const url = `${listPath}${id}`;
 
   return (
