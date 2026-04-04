@@ -47,16 +47,7 @@ export default function ListViewItem({ item, index, logged_in, onEdit, onDelete,
     <ListItemStyle className="list-item">
       <header>
         <LayoutCluster>
-          {logged_in ? (
-            <PriorityDropdown
-              priority={priority}
-              index={index}
-              type="item"
-              onPriorityChange={(val) => onPriorityChange?.(index, val)}
-            />
-          ) : (
-            priority && <PriorityLabel priority={priority} />
-          )}
+          {'[priority label here]'}
           {logged_in && <ButtonEdit onClick={() => onEdit(index)} />}
           {logged_in && <ButtonDelete onClick={() => onDelete(index)} />}
         </LayoutCluster>
