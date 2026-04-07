@@ -3,13 +3,6 @@ import { createGlobalStyle, styled } from 'styled-components';
 import SVGClose from './SVGClose';
 import LayoutStack from './LayoutStack';
 
-const PaneGlobalStyle = createGlobalStyle`
-  body:has(.pane[open]) {
-    overflow: hidden;
-    padding-right: 15px;
-  }
-`;
-
 const PaneDialogStyle = styled.dialog`
   display: block;
   position: fixed;
@@ -63,7 +56,6 @@ const SidePane = forwardRef<HTMLDialogElement, Props>(({ children }, ref) => {
 
   return (
     <>
-      <PaneGlobalStyle />
       <PaneDialogStyle ref={ref} className="pane">
         <LayoutStack gap="var(--s2)">
           <CloseButton onClick={handleClose}>

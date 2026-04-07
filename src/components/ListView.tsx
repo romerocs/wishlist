@@ -1,7 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, ChangeEvent } from 'react';
 import { styled } from 'styled-components';
 import supabase from '../utilities/supabase';
 import { priorityMap, priorityMapToText, sortOptions, filterOptions } from '../utilities/vars';
+import Select from 'react-select';
 import ActionItem from './ActionItem';
 import Button from './Button';
 import LayoutStack from './LayoutStack';
@@ -16,7 +17,7 @@ import PriorityDropdown from './PriorityDropdown';
 import AppItem from './AppItem';
 import { AppProvider } from './store';
 import type { PriorityValue } from './store';
-import type { ListItemData } from './types';
+import type { ListItemData, SortOptionValue, SortOptionLabel, SortOptions } from './types';
 import ListViewItemForm from './ListViewItemForm';
 
 const EmptyState = styled(AppItem)`
@@ -57,6 +58,8 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   const deleteModalRef = useRef<HTMLDialogElement>(null);
   const sidePaneEditRef = useRef<HTMLDialogElement>(null);
   const sidePaneAddRef = useRef<HTMLDialogElement>(null);
+
+  const [sortState, setSortState] = useState<SortOptions>({ value: 'priority_high_low', label: 'Priority: High to Low' });
 
   useEffect(() => {
     async function init() {
@@ -148,7 +151,39 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     sidePaneEditRef.current?.showModal();
   }
 
-  // ─── Render ───────────────────────────────────────────────────────────────────
+  function sortHandler(selection: SortOptions) {
+    const { value: sortType } = selection;
+
+    let sortedItems: ListItemData[] = [...listItems];
+
+    switch (sortType) {
+      case 'priority_low_high':
+        sortedItems.sort((a, b) => {
+          return Number(a.list_item_is_priority) - Number(b.list_item_is_priority);
+        });
+        break;
+      case 'priority_high_low':
+        sortedItems.sort((a, b) => {
+          return a.list_item_is_priority < b.list_item_is_priority ? 1 : -1;
+        });
+        break;
+      case 'price_high_low':
+        sortedItems.sort((a, b) => {
+          return Number(a.list_item_price) < Number(b.list_item_price)
+            ? 1
+            : -1;
+        });
+        break;
+      case 'price_low_high':
+        sortedItems.sort((a, b) => {
+          return Number(a.list_item_price) - Number(b.list_item_price);
+        });
+        break;
+    }
+
+    setListItems(sortedItems);
+    setSortState(selection);
+  }
 
   return (
     <>
@@ -188,6 +223,8 @@ function ListViewInner({ list_id, list, list_items }: Props) {
                   </LayoutCluster>
                 </Button>
               )}
+
+              <Select options={sortOptions} value={sortState} onChange={sortHandler} />
             </LayoutCluster>
 
             {listItems.length > 0 ? (

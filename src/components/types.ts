@@ -9,4 +9,11 @@ interface ListItemData {
   list_item_is_purchased: boolean;
 }
 
-export type { ListItemData };
+type SortOptionValue = 'priority_high_low' | 'priority_low_high' | 'price_high_low' | 'price_low_high';
+type SortOptionLabel = 'Priority: High to Low' | 'Priority: Low to High' | 'Price: High to Low' | 'Price: Low to High';
+interface SortOptions {
+  value: SortOptionValue;
+  label: SortOptionLabel;
+}
+
+export type { ListItemData, SortOptionValue, SortOptionLabel, SortOptions };

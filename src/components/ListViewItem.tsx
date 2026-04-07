@@ -47,7 +47,7 @@ export default function ListViewItem({ item, index, logged_in, onEdit, onDelete,
     <ListItemStyle className="list-item">
       <header>
         <LayoutCluster>
-          {'[priority label here]'}
+          {priority}
           {logged_in && <ButtonEdit onClick={() => onEdit(index)} />}
           {logged_in && <ButtonDelete onClick={() => onDelete(index)} />}
         </LayoutCluster>
