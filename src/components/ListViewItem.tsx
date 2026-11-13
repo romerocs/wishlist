@@ -1,3 +1,5 @@
+'use client';
+
 import { styled } from 'styled-components';
 import { priorityMapToText } from '../utilities/vars';
 import LayoutStack from './LayoutStack';

@@ -1,3 +1,5 @@
+'use client';
+
 import type { ReactNode, CSSProperties } from 'react';
 import { styled } from 'styled-components';
 

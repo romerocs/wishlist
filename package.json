@@ -1,26 +1,22 @@
 {
-  "name": "@example/basics",
+  "name": "wishlist",
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build"
+    "dev": "next dev -p 3000",
+    "start": "next start -p 3000",
+    "build": "next build"
   },
   "devDependencies": {
-    "@astrojs/netlify": "^7.0.5",
-    "astro": "^6.1.1",
-    "gray-matter": "^4.0.3",
-    "netlify-cli": "^24.8.1",
-    "sass": "^1.63.6"
+    "@types/node": "^26.6.6",
+    "sass": "^1.108.2",
+    "typescript": "7.0.2"
   },
   "dependencies": {
-    "@astrojs/react": "^5.0.2",
     "@supabase/supabase-js": "^2.29.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "cookie": "^1.1.1",
-    "dotenv": "^16.3.1",
+    "next": "^16.4.6",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-select": "^5.10.2",

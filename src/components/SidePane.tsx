@@ -1,3 +1,5 @@
+'use client';
+
 import { forwardRef, type ReactNode } from 'react';
 import { createGlobalStyle, styled } from 'styled-components';
 import SVGClose from './SVGClose';

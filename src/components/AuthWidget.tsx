@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useRef } from 'react';
 import { styled } from 'styled-components';
 import supabase from '../utilities/supabase';
@@ -37,11 +39,7 @@ const Avatar = styled.img`
   overflow: hidden;
 `;
 
-interface Props {
-  url?: string;
-}
-
-export default function AuthWidget({ url }: Props) {
+export default function AuthWidget() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [name, setName] = useState('');
   const [avatarImg, setAvatarImg] = useState('');
@@ -78,7 +76,7 @@ export default function AuthWidget({ url }: Props) {
   async function signInWithGoogle() {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${url}/` },
+      options: { redirectTo: `${window.location.origin}/` },
     });
   }
 

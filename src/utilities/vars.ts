@@ -1,9 +1,7 @@
 import type { SortOptions } from "../components/types";
 
-export const mode = import.meta.env.MODE;
-export const url = import.meta.env.BASE_URL;
 export const listPath = '/lists/';
-export const priorityMap = {
+export const priorityMap: Record<string, boolean> = {
 	'high': true,
 	'low': false
 };
@@ -39,6 +37,6 @@ export const filterOptions = [
 	}
 ];
 
-export const priorityMapToText = (bool) => {
+export const priorityMapToText = (bool: boolean) => {
 	return Object.keys(priorityMap).find(key => priorityMap[key] === bool);
 };

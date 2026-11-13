@@ -1,3 +1,5 @@
+'use client';
+
 export default function SVGPlus() {
   return (
     <svg width="10" viewBox="0 0 16 16">

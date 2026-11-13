@@ -1,3 +1,5 @@
+'use client';
+
 import ActionItem from './ActionItem';
 import SVGArrowRight from './SVGArrowRight';
 

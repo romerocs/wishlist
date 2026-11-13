@@ -1,3 +1,5 @@
+'use client';
+
 import { styled } from 'styled-components';
 import { useEffect } from 'react';
 import { listPath } from '../utilities/vars';

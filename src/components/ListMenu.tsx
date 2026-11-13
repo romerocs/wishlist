@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useRef } from 'react';
 import supabase from '../utilities/supabase';
 import Button from './Button';
@@ -21,10 +23,9 @@ interface List {
 
 interface Props {
   lists_server_side: List[];
-  url?: string;
 }
 
-export default function ListMenu({ lists_server_side, url }: Props) {
+export default function ListMenu({ lists_server_side }: Props) {
   const [lists, setLists] = useState<List[]>(lists_server_side);
   const [listName, setListName] = useState('');
   const [editListIndex, setEditListIndex] = useState(0);

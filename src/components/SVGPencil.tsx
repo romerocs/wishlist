@@ -1,3 +1,5 @@
+'use client';
+
 export default function SVGPencil() {
   return (
     <svg viewBox="0 0 9.3 9.3" width="10" height="10">

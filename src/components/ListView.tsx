@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useRef, ChangeEvent } from 'react';
 import { styled } from 'styled-components';
 import supabase from '../utilities/supabase';
@@ -151,7 +153,8 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     sidePaneEditRef.current?.showModal();
   }
 
-  function sortHandler(selection: SortOptions) {
+  function sortHandler(selection: SortOptions | null) {
+    if (!selection) return;
     const { value: sortType } = selection;
 
     let sortedItems: ListItemData[] = [...listItems];

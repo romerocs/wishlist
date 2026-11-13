@@ -1,3 +1,5 @@
+'use client';
+
 import { styled } from 'styled-components';
 import { sortOptions, filterOptions } from '../utilities/vars';
 import LayoutCluster from './LayoutCluster';
@@ -58,9 +60,9 @@ export default function ListViewFilterSort({ onSort, onFilter }: Props) {
             id="list-sort"
             onChange={(e) => onSort(e.target.value)}
           >
-            {Object.keys(sortOptions).map((key) => (
-              <option key={key} value={key}>
-                {sortOptions[key as keyof typeof sortOptions].label}
+            {sortOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
               </option>
             ))}
           </select>
@@ -75,14 +77,11 @@ export default function ListViewFilterSort({ onSort, onFilter }: Props) {
             id="list-filter"
             onChange={(e) => onFilter(e.target.value)}
           >
-            {Object.keys(filterOptions).map((key) => {
-              const opt = filterOptions[key as keyof typeof filterOptions];
-              return (
-                <option key={key} value={key} defaultValue={opt.selected ? key : undefined}>
-                  {opt.label}
-                </option>
-              );
-            })}
+            {filterOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
           </select>
         </SelectWrapper>
       </LayoutStack>
