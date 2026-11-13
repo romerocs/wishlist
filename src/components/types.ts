@@ -16,4 +16,12 @@ interface SortOptions {
   label: SortOptionLabel;
 }
 
-export type { ListItemData, SortOptionValue, SortOptionLabel, SortOptions };
+type FilterOptionValue = 'notpurchased' | 'purchased';
+type FilterOptionLabel = 'Not Purchased Yet' | 'Purchased';
+
+interface FilterOptions {
+  value: FilterOptionValue;
+  label: FilterOptionLabel
+}
+
+export type { ListItemData, SortOptionValue, SortOptionLabel, SortOptions, FilterOptions };

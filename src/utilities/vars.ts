@@ -1,4 +1,4 @@
-import type { SortOptions } from "../components/types";
+import type { SortOptions, FilterOptions } from "../components/types";
 
 export const listPath = '/lists/';
 export const priorityMap: Record<string, boolean> = {
@@ -26,7 +26,7 @@ export const sortOptions: SortOptions[] = [
 	}
 ];
 
-export const filterOptions = [
+export const filterOptions: FilterOptions[] = [
 	{
 		'value': 'notpurchased',
 		'label': 'Not Purchased Yet'

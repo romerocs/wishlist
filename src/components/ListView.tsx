@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, ChangeEvent } from 'react';
 import { styled } from 'styled-components';
 import supabase from '../utilities/supabase';
 import { priorityMap, priorityMapToText, sortOptions, filterOptions } from '../utilities/vars';
-import Select from 'react-select';
+import Select, { SingleValue } from 'react-select';
 import ActionItem from './ActionItem';
 import Button from './Button';
 import LayoutStack from './LayoutStack';
@@ -19,7 +19,7 @@ import PriorityDropdown from './PriorityDropdown';
 import AppItem from './AppItem';
 import { AppProvider } from './store';
 import type { PriorityValue } from './store';
-import type { ListItemData, SortOptionValue, SortOptionLabel, SortOptions } from './types';
+import { type ListItemData, type SortOptionValue, type SortOptionLabel, type SortOptions, FilterOptions } from './types';
 import ListViewItemForm from './ListViewItemForm';
 
 const EmptyState = styled(AppItem)`
@@ -62,6 +62,7 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   const sidePaneAddRef = useRef<HTMLDialogElement>(null);
 
   const [sortState, setSortState] = useState<SortOptions>({ value: 'priority_high_low', label: 'Priority: High to Low' });
+  const [filterState, setFilterState] = useState<FilterOptions>({ value: 'notpurchased', label: 'Not Purchased Yet' });
 
   useEffect(() => {
     async function init() {
@@ -153,8 +154,9 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     sidePaneEditRef.current?.showModal();
   }
 
-  function sortHandler(selection: SortOptions | null) {
+  function sortHandler(selection: SingleValue<SortOptions>) {
     if (!selection) return;
+
     const { value: sortType } = selection;
 
     let sortedItems: ListItemData[] = [...listItems];
@@ -186,6 +188,31 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
     setListItems(sortedItems);
     setSortState(selection);
+  }
+
+  function filterHandler(selection: SingleValue<FilterOptions>) {
+    if (!selection) return;
+
+    const { value: filterType } = selection;
+
+    let filteredItems: ListItemData[] | undefined;
+
+    switch (filterType) {
+      case 'notpurchased':
+        console.log(listItems);
+        filteredItems = listItems.filter(item => {
+          return !!item.list_item_is_purchased;
+        });
+        break;
+      case 'purchased':
+        filteredItems = listItems.filter(item => {
+          return item.list_item_is_purchased === true;
+        });
+        break;
+    }
+
+    setListItems(filteredItems);
+    setFilterState(selection);
   }
 
   return (
@@ -228,6 +255,7 @@ function ListViewInner({ list_id, list, list_items }: Props) {
               )}
 
               <Select options={sortOptions} value={sortState} onChange={sortHandler} />
+              <Select options={filterOptions} value={filterState} onChange={filterHandler} />
             </LayoutCluster>
 
             {listItems.length > 0 ? (
