@@ -16,7 +16,7 @@ interface Props {
 
 export default function ButtonLink({ href, children, openInNewWindow = false, style }: Props) {
   return (
-    <ButtonLinkStyle href={href} target={openInNewWindow ? '_blank' : '_self'} style={style}>
+    <ButtonLinkStyle href={href} rel={openInNewWindow ? 'noopener noreferrer' : undefined} target={openInNewWindow ? '_blank' : '_self'} style={style}>
       {children}
     </ButtonLinkStyle>
   );

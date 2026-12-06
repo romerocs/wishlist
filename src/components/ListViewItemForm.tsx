@@ -9,6 +9,7 @@ import Button from './Button';
 import LayoutStack from './LayoutStack';
 import ActionItem from './ActionItem';
 import type { ListItemData } from './ListView';
+import { toSafeHttpUrl } from '../utilities/url';
 
 const PriceField = styled.div`
   position: relative;
@@ -62,13 +63,13 @@ const PurchasedCheckbox = styled(ActionItem)`
 `;
 
 interface Props {
-  key?: Number;
+  formKey?: string;
   title: string;
   initialValues?: Partial<ListItemData>;
   onSubmit: (data: Partial<ListItemData>) => Promise<void>
 }
 
-export default function ListViewItemForm({ initialValues, title, onSubmit }: Props) {
+export default function ListViewItemForm({ formKey, initialValues, title, onSubmit }: Props) {
   const [itemData, setItemData] = useState<Partial<ListItemData>>(initialValues || {});
 
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -78,11 +79,18 @@ export default function ListViewItemForm({ initialValues, title, onSubmit }: Pro
 
     e.preventDefault();
 
-    if (formRef.current.checkValidity() === true) {
-      e.stopPropagation();
-      onSubmit(itemData);
+    if (!formRef.current.checkValidity()) return;
+
+    const raw = itemData.list_item_url?.trim();
+    const safeUrl = toSafeHttpUrl(raw);
+
+    if (raw && !safeUrl) {
+      //setUrlError('Enter a full http:// or https:// link.'); // add a useState for this and render it under the field
+      return;
     }
 
+    e.stopPropagation();
+    onSubmit({ ...itemData, list_item_url: safeUrl ?? null });
   }
 
   interface PriorityOption {
@@ -93,7 +101,7 @@ export default function ListViewItemForm({ initialValues, title, onSubmit }: Pro
   const options: PriorityOption[] = [{ value: 'high', label: 'High Priority' }, { value: 'low', label: 'Low Priority' }];
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit}>
+    <form ref={formRef} onSubmit={handleSubmit} key={formKey}>
       <LayoutStack>
         <h2>{title}</h2>
 
@@ -150,7 +158,7 @@ export default function ListViewItemForm({ initialValues, title, onSubmit }: Pro
             type="checkbox"
             id="purchased"
             disabled={itemData?.list_item_is_purchased}
-            onChange={(e) => setItemData(prev => ({ ...prev, list_item_is_purchased: Boolean(e.target.value) }))}
+            onChange={(e) => setItemData(prev => ({ ...prev, list_item_is_purchased: Boolean(e.target.checked) }))}
           />
           Mark as purchased
         </PurchasedCheckbox>

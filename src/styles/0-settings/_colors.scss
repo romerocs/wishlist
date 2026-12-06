@@ -14,12 +14,15 @@ $colors: (
   'gray-15': hsl(var(--gray-h) var(--gray-s) 85%),
   'gray-5': hsl(var(--gray-h) var(--gray-s) 95%),
   'gray-3': hsl(var(--gray-h) var(--gray-s) 97%),
+  'honeydew-green': hsl(90, 69%, 95%),
   'lime-green': hsl(90 100% 40%),
   'grass-green': hsl(101 100% 35%),
   'hunter-green': hsl($dark-green-h 100% 25%),
   'hotpink-70': hsl(333, 93%, 70%),
   'hotpink-80': hsl(333, 93%, 80%),
   'hotpink-90': hsl(333, 93%, 90%),
+  'red' : red,
+  'soft-blush' : hsl(0, 85%, 95%),
   'sky-blue' : hsl(194 100% 45%),
   'bright-pink' : hsl(349 100% 65%),
   'color-text': var(--gray-65),
@@ -32,5 +35,11 @@ $colors: (
   'color-hollow-button-text': var(--gray-65),
   'color-hollow-button-border': var(--gray-15),
   'color-disabled-text' : var(--gray-50),
-  'color-disabled-background' : var(--gray-5)
+  'color-disabled-background' : var(--gray-5),
+  'color-success' : var(--hunter-green),
+  'color-success-bg' : var(--honeydew-green),
+  'color-success-border' : var(--lime-green),
+  'color-error' : var(--red),
+  'color-error-bg' : var(--soft-blush),
+  'color-error-border' : var(--red)
 );

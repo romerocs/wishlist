@@ -55,14 +55,14 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   const [currentItem, setCurrentItem] = useState<ListItemData | null>(null);
   const [currentItemIndex, setCurrentItemIndex] = useState(0);
 
-  const [itemToAdd, setItemToAdd] = useState<Partial<ListItemData>>({});
-
   const deleteModalRef = useRef<HTMLDialogElement>(null);
   const sidePaneEditRef = useRef<HTMLDialogElement>(null);
   const sidePaneAddRef = useRef<HTMLDialogElement>(null);
 
   const [sortState, setSortState] = useState<SortOptions>({ value: 'priority_high_low', label: 'Priority: High to Low' });
   const [filterState, setFilterState] = useState<FilterOptions>({ value: 'notpurchased', label: 'Not Purchased Yet' });
+
+  const [formSession, setFormSession] = useState(0);
 
   useEffect(() => {
     async function init() {
@@ -73,8 +73,11 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   }, []);
 
 
-  async function deleteListItem() {
+  async function deleteListItemSubmit(e: React.SubmitEvent<HTMLFormElement>): Promise<void> {
+    e.preventDefault();
+
     if (!currentItem) return;
+
     const { error } = await supabase.from('list_items').delete().eq('id', currentItem.id);
     if (!error) {
       const updated = [...listItems];
@@ -145,11 +148,15 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   }
 
   function openAddListPane() {
+    setFormSession((n) => n + 1);
+
     sidePaneAddRef.current?.showModal();
   }
 
   function openEditListPane(itemIndex: number) {
     setCurrentItem(listItems[itemIndex]);
+
+    setFormSession((n) => n + 1);
 
     sidePaneEditRef.current?.showModal();
   }
@@ -199,7 +206,6 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
     switch (filterType) {
       case 'notpurchased':
-        console.log(listItems);
         filteredItems = listItems.filter(item => {
           return !!item.list_item_is_purchased;
         });
@@ -219,24 +225,27 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     <>
       {/* Delete confirmation modal */}
       <Modal ref={deleteModalRef}>
-        <LayoutStack gap="var(--s4)" style={{ textAlign: 'center' }}>
-          <p>
-            Delete <b>{currentItem?.list_item_name}</b>?
-          </p>
-          <Button onClick={deleteListItem}>
-            <SVGTrash />
-          </Button>
-        </LayoutStack>
+        <form onSubmit={deleteListItemSubmit}>
+
+          <LayoutStack gap="var(--s4)" style={{ textAlign: 'center' }}>
+            <p>
+              Delete <b>{currentItem?.list_item_name}</b>?
+            </p>
+            <Button type='submit' aria-label='Delete List Item'>
+              <SVGTrash />
+            </Button>
+          </LayoutStack>
+        </form>
       </Modal>
 
       {/* Edit pane */}
       <SidePane ref={sidePaneEditRef}>
-        <ListViewItemForm title="Edit Item" initialValues={currentItem ?? undefined} onSubmit={editListItemSubmit} key={currentItem?.id} />
+        <ListViewItemForm formKey={`edit-${formSession}-${currentItem?.id}`} title="Edit Item" initialValues={currentItem ?? undefined} onSubmit={editListItemSubmit} />
       </SidePane>
 
       {/* Add pane */}
       <SidePane ref={sidePaneAddRef}>
-        <ListViewItemForm title="Add Item" onSubmit={addListItemSubmit} initialValues={{ list_id: list_id }} />
+        <ListViewItemForm formKey={`add-${formSession}`} title="Add Item" onSubmit={addListItemSubmit} initialValues={{ list_id: list_id }} />
       </SidePane>
 
       {/* Main view */}
@@ -267,7 +276,6 @@ function ListViewInner({ list_id, list, list_items }: Props) {
                   logged_in={loggedIn}
                   onEdit={() => openEditListPane(index)}
                   onDelete={openDeleteListItemModal}
-                  onPriorityChange={handlePriorityChange}
                 />
               ))
             ) : (

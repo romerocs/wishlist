@@ -6,7 +6,7 @@ import LayoutStack from './LayoutStack';
 import LayoutCluster from './LayoutCluster';
 import AppItem from './AppItem';
 import ButtonLink from './ButtonLink';
-
+import { toSafeHttpUrl } from '../utilities/url';
 
 const ListItemStyle = styled(AppItem)`
   header {
@@ -28,7 +28,6 @@ const PriceButton = styled.a`
 import ButtonDelete from './ButtonDelete';
 import ButtonEdit from './ButtonEdit';
 import SVGArrowRight from './SVGArrowRight';
-import PriorityDropdown from './PriorityDropdown';
 import PriorityLabel from './PriorityLabel';
 import type { PriorityValue } from './store';
 import type { ListItemData } from './ListView';
@@ -39,11 +38,11 @@ interface Props {
   logged_in: boolean;
   onEdit: (index: number) => void;
   onDelete: (index: number) => void;
-  onPriorityChange?: (index: number, value: PriorityValue) => void;
 }
 
-export default function ListViewItem({ item, index, logged_in, onEdit, onDelete, onPriorityChange }: Props) {
+export default function ListViewItem({ item, index, logged_in, onEdit, onDelete }: Props) {
   const priority = priorityMapToText(item.list_item_is_priority) as PriorityValue | undefined;
+  const href = toSafeHttpUrl(item.list_item_url);
 
   return (
     <ListItemStyle className="list-item">
@@ -58,9 +57,9 @@ export default function ListViewItem({ item, index, logged_in, onEdit, onDelete,
         <LayoutStack gap="var(--s6)">
           <h2>{item.list_item_name}</h2>
           {item.list_item_description && <p>{item.list_item_description}</p>}
-          {item.list_item_url && (
+          {href && (
             <ButtonLink
-              href={item.list_item_url}
+              href={href}
               openInNewWindow={true}
               style={{ marginRight: 'auto' }}
             >

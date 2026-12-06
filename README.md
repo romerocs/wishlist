@@ -74,13 +74,9 @@ src/
     lists/[list]/
       page.tsx              /lists/:id  (one list and its items)
       not-found.tsx         Shown when the list id does not exist
-    set-login-state/
-      page.tsx              /set-login-state  (client page, OAuth token handoff)
-    api/login/route.ts      POST /api/login  (sets the sbat cookie)
-    logout/route.ts         GET /logout  (clears the sbat cookie)
   components/               React components (all marked 'use client')
     StyledComponentsRegistry.tsx  styled-components SSR style collection
-    TopBar.tsx, AuthWidget.tsx    Header and login/logout UI
+    TopBar.tsx, AuthWidget.tsx    Header and sign-in/sign-out UI
     ListMenu.tsx              Home page: lists, add/edit/delete list
     ListView.tsx              List page: items, sort, add/edit/delete item, priority
     ListViewItemForm.tsx      Item form used in the side pane
@@ -122,29 +118,15 @@ Sign-in uses Google OAuth through Supabase.
 
 **Login flow**
 
-1. The user clicks the sign-in control in `AuthWidget.tsx`. It calls `supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/` } })`.
-2. Google redirects back to Supabase, which redirects to the app with the tokens in the URL hash (`#access_token=…&refresh_token=…&expires_in=…`).
-3. The browser SDK picks up the hash and stores the session in `localStorage`. Components read it with `supabase.auth.getSession()`. `AuthWidget`, `ListMenu`, and `ListView` each call this in a `useEffect` to show the logged-in state and to decide what to render.
-4. Server-side handoff (optional, for a `sbat` cookie): `app/set-login-state/page.tsx` reads the tokens from the hash and POSTs them to `/api/login`. `app/api/login/route.ts` validates `access_token` and sets the cookie:
+1. The user clicks Sign In in `AuthWidget.tsx`, which calls `supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${window.location.origin}/` } })`.
+2. Google redirects to Supabase, which redirects back to the app with the tokens in the URL hash.
+3. The browser SDK reads the hash and stores the session in `localStorage`. Client components read it with `supabase.auth.getSession()` in a `useEffect` to decide what to show.
 
-   | Attribute | Value |
-   | --- | --- |
-   | Name | `sbat` |
-   | Value | Supabase access token |
-   | `path` | `/` |
-   | `httpOnly` | `true` (not readable from JavaScript) |
-   | `secure` | `true` in production |
-   | `sameSite` | `lax` |
-   | `maxAge` | `expires_in` from the request, default 3600 |
-
-   Then the page sends the user to `/`.
-
-   The current OAuth redirect goes to `/`, not `/set-login-state`, so this handoff runs only if the Supabase redirect allow-list and `redirectTo` point at `/set-login-state`. Nothing in `src/` reads the `sbat` cookie yet. It is in place for future server-side auth checks.
+There is no server-side session or cookie. The server does not know who is signed in. Access control is enforced by Supabase Row Level Security, not by the app.
 
 **Logout**
 
-- `AuthWidget` calls `supabase.auth.signOut()` (clears `localStorage`), then `window.location.href = '/'`.
-- `GET /logout` (`app/logout/route.ts`) deletes the `sbat` cookie and redirects to `/`. It is not linked from the UI.
+`AuthWidget` calls `supabase.auth.signOut()`, which clears `localStorage`, then sets `window.location.href = '/'`.
 
 ### Data model
 
@@ -207,9 +189,6 @@ Sorting and filtering happen in memory on `list_items` in `ListView` (see `sortH
 | --- | --- | --- | --- |
 | `/` | `src/app/page.tsx` | Server, per request (`force-dynamic`) | Lists all lists with their items |
 | `/lists/:list` | `src/app/lists/[list]/page.tsx` | Server, per request (`force-dynamic`) | One list. Unknown id renders `not-found.tsx`. |
-| `/set-login-state` | `src/app/set-login-state/page.tsx` | Client (`'use client'`) | Reads OAuth tokens from the hash and calls `/api/login` |
-| `POST /api/login` | `src/app/api/login/route.ts` | Route handler | Sets the `sbat` cookie |
-| `GET /logout` | `src/app/logout/route.ts` | Route handler | Clears the `sbat` cookie and redirects to `/` |
 
 `params` is a Promise in Next.js 15 and later, so the list page uses `const { list } = await params`.
 
@@ -253,14 +232,46 @@ The site is deployed to Netlify. Netlify detects Next.js and deploys it with its
 
 ## Known issues
 
-- **Public key (security):** `NEXT_PUBLIC_SUPABASE_KEY` is sent to every browser. If it is the service-role key, every visitor can read and modify all data. Use the anon key and rely on RLS. Make sure each table has policies for the operations above.
-- **Purchased checkbox:** `ListViewItemForm.tsx` sets `list_item_is_purchased: Boolean(e.target.value)`. A checkbox's `value` is always `"on"`, so the flag is `true` even when unchecked. Use `e.target.checked`.
-- **Errors are silent:** failed writes only log to the console.
-- **`sbat` cookie is unused:** it is set on login and cleared on logout, but no server code reads it.
-- **OAuth redirect target:** see [Authentication](#authentication). Confirm the redirect and allow-list match the intended flow.
-- **`ListViewFilterSort.tsx`** is not rendered anywhere. Remove it or wire it in.
+**Medium**
+- Can't create the first list. ListMenu.tsx:109 returns null when there are no lists, which also hides the Add List button.
+- Filter is broken. filterHandler in ListView.tsx (committed WIP):
+  - It replaces listItems with the filtered result, so filtering drops items until reload.
+  - notpurchased uses !!is_purchased, which keeps purchased items.
+  - purchased always returns nothing, because the initial state already excludes purchased items.
+  - setListItems(undefined) is possible when no case matches. 
+  - Fix: keep the full list separate from the visible list and derive the view from it.
+- Errors are silent. Failed writes only console.error. In editListItemSubmit, a missing field sends the save down the error branch even when the DB update succeeded, so the UI goes stale.
+- Server pages swallow errors. app/page.tsx ignores error, so a DB failure shows an empty home page. lists/[list]/page.tsx turns any error into a 404.
+- Sign-out leaves the cookie. AuthWidget logOut only calls the SDK's signOut(), so sbat stays set until /logout is hit.
+
+**Low**
+- ListViewItem renders raw high/low text instead of PriorityLabel. PriceButton, PriorityLabel, and ListViewFilterSort are unused.
+- The store's priority_change and logged_in state is dispatched nowhere and read by nothing.
+- Clearing the price field sets it to Number('') = 0.
+- ButtonLinkList uses a plain <a>, so navigation does a full reload, unlike next/link in TopBar.
+- typescript and sass sit in dependencies. typescript is pinned at 7.0.2, which Next auto-added.
 
 ## Todos
+
+- Modal fixes
+  - update to use Radix modal
+  - update to be fixed positioned
+
+- Loading states for all updates
+  - idle, success, error, loading, 
+
+Error Handling (client and server)
+- 500 error  (look into how to simulate)
+
+- Add a "back button" or some wayfinding element to return to list view (view all lists)
+
+- Filters
+  - update to use Radix primitives
+
+- Sign out button, move out of dropdown
+
+- Back to top button
+- Look into swr (needed?)
 
 - Sidebar
   - fixed and scrollable
@@ -271,30 +282,4 @@ The site is deployed to Netlify. Netlify detects Next.js and deploys it with its
 - limit number of characters in title
 - limit number of characters in info window
 
-CRUD todos:
-- Lists
-  - Add List
-  - Delete List
-  - Update List name
-- List Item
-  - Add List Item
-  - Delete List item
-  - Update list item
-    - name
-    - url
-    - priority
-    - price
-    - description
-
-### Complete
-- ~~add default for priority and needs~~
-- ~~filter out $ sign~~
-- ~~make url optional, hide button if not present~~
-- ~~set required fields~~
-- ~~Add price field~~
-- ~~row card design: https://dribbble.com/shots/18115059-LaunchPad-Todo~~
-- ~~default sort will go by index value~~
-- ~~remove netlify function~~
-- ~~add image field~~
-
-Future idea: (maybe just codepen?): have new item input name placeholder pull from Favorite Things lyrics
+- feature - Move list items between lists 
