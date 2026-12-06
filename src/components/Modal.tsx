@@ -8,7 +8,6 @@ import LayoutStack from './LayoutStack';
 const DialogStyle = styled.dialog`
   border-radius: var(--border-radius-1x);
   padding: var(--s3);
-  position: absolute;
 
   &::backdrop {
     background: black;
@@ -37,7 +36,7 @@ const DialogStyle = styled.dialog`
 `;
 
 const CloseButton = styled.button`
-  color: var(--hotpink-70);
+  color: var(--gray-85);
   line-height: 0;
   margin-left: auto;
 `;
