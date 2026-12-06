@@ -28,14 +28,12 @@ const StatusBarStyled = styled.div<{ $status: statusType, $showStatusBar: boolea
     border-radius: var(--border-radius-1x);
     border-width: 1px;
     border-style: solid;
-    visibility: hidden;
     color:  ${props => props.$status === 'error' || props.$status === 'success' ? `var(--color-${props.$status})` : 'gray'};
     background-color:  ${props => props.$status === 'error' || props.$status === 'success' ? `var(--color-${props.$status}-bg)` : 'gray'};
     border-color:  ${props => props.$status === 'error' || props.$status === 'success' ? `var(--color-${props.$status}-border)` : 'gray'};
     transition: translate ${props => props.$exitTransitionDuration}ms cubic-bezier(0.33, 1, 0.68, 1);
 
     ${props => props.$showStatusBar === true && `
-        visibility: visible;
         translate: -50% 1rem;
         transition: translate ${TRANSITION_ENTER_DURATION}ms linear(0, 0.009 1.4%, 0.032 2.8%, 0.131 6%, 0.265 9.1%, 0.675 17.6%, 0.88 22.8%, 0.953 25.2%, 1.014 27.7%, 1.062 30.3%, 1.094 32.9%, 1.121 37.2%, 1.121 42.2%, 1.102 46.7%, 1.019 61.2%, 0.989 71.5%, 0.985 81.1%, 1);
       `}
@@ -52,7 +50,6 @@ export default function StatusBar({ status, message, resetCallback }: StatusBarT
   const [showStatusBar, setShowStatusBar] = useState(false);
   const [exitTransitionDuration, setExitTransitionDuration] = useState(TRANSITION_EXIT_DURATION);
   const validStatus = status === 'success' || status === 'error';
-
 
   useEffect(() => {
     if (!message && !validStatus) return;
@@ -88,7 +85,7 @@ export default function StatusBar({ status, message, resetCallback }: StatusBarT
     resetCallback();
   };
 
-  return <StatusBarStyled $showStatusBar={showStatusBar} $status={status} $exitTransitionDuration={exitTransitionDuration}>
+  return <StatusBarStyled aria-hidden={!showStatusBar} $showStatusBar={showStatusBar} $status={status} $exitTransitionDuration={exitTransitionDuration}>
     <LayoutCluster gap="8px">
 
       {message}
