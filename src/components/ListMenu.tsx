@@ -56,6 +56,8 @@ export default function ListMenu({ lists_server_side }: Props) {
   async function handleEditListSubmit(e: React.SubmitEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
 
+    setStatus('loading');
+
     const list = lists[editListIndex];
     const { error } = await supabase
       .from('lists')
@@ -66,6 +68,9 @@ export default function ListMenu({ lists_server_side }: Props) {
       const updated = [...lists];
       updated[editListIndex] = { ...list, list_name: listName };
       setLists(updated);
+      setStatus('success');
+      setStatusBarMessage('List Updated!');
+
       editListModalRef.current?.close();
     } else {
       console.error(error);

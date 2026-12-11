@@ -255,13 +255,12 @@ The site is deployed to Netlify. Netlify detects Next.js and deploys it with its
 
 - Modal fixes
   - update to use Radix modal
-  - update to be fixed positioned
+  - ~~update to be fixed positioned~~
 
-- Loading states for all updates
-  - idle, success, error, loading, 
+- ~~Loading states for all updates~~
+  - ~~idle, success, error, loading, ~~
 
 Error Handling (client and server)
-- 500 error  (look into how to simulate)
 
 - Add a "back button" or some wayfinding element to return to list view (view all lists)
 
@@ -273,7 +272,7 @@ Error Handling (client and server)
 - Back to top button
 - Look into swr (needed?)
 
-- Sidebar
+- Sidebar / Modal
   - fixed and scrollable
   - add gradient to price button
   - make price button shiny like the logo, on hover, the "shine" shifts slightly, maybe expands slightly?
@@ -281,5 +280,7 @@ Error Handling (client and server)
 - (low priority) animated sorting / filtering (try isotope)
 - limit number of characters in title
 - limit number of characters in info window
+
+- action button hit area
 
 - feature - Move list items between lists 

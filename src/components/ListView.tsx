@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, ChangeEvent } from 'react';
+import { useState, useEffect, useRef, useId } from 'react';
 import { styled } from 'styled-components';
 import supabase from '../utilities/supabase';
 import { priorityMap, priorityMapToText, sortOptions, filterOptions } from '../utilities/vars';
@@ -21,6 +21,9 @@ import { AppProvider } from './store';
 import type { PriorityValue } from './store';
 import { type ListItemData, type SortOptionValue, type SortOptionLabel, type SortOptions, FilterOptions } from './types';
 import ListViewItemForm from './ListViewItemForm';
+import useStatus from './_hooks/useStatus';
+import StatusBar, { statusBarReset } from './StatusBar';
+import useStatusBarMessage from './_hooks/useStatusBarMessage';
 
 const EmptyState = styled(AppItem)`
   display: grid;
@@ -63,6 +66,17 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   const [filterState, setFilterState] = useState<FilterOptions>({ value: 'notpurchased', label: 'Not Purchased Yet' });
 
   const [formSession, setFormSession] = useState(0);
+
+  const [status, setStatus] = useStatus();
+  const [statusBarMessage, setStatusBarMessage] = useStatusBarMessage();
+
+  const selectSortId = useId();
+  const selectFilterId = useId();
+
+  const resetStatusBar = () => {
+    statusBarReset(setStatus, setStatusBarMessage);
+  };
+
 
   useEffect(() => {
     async function init() {
@@ -154,9 +168,9 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   }
 
   function openEditListPane(itemIndex: number) {
-    setCurrentItem(listItems[itemIndex]);
-
     setFormSession((n) => n + 1);
+
+    setCurrentItem({ ...listItems[itemIndex] });
 
     sidePaneEditRef.current?.showModal();
   }
@@ -223,6 +237,7 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
   return (
     <>
+      <StatusBar status={status} message={statusBarMessage} resetCallback={resetStatusBar} />
       {/* Delete confirmation modal */}
       <Modal ref={deleteModalRef}>
         <form onSubmit={deleteListItemSubmit}>
@@ -263,8 +278,8 @@ function ListViewInner({ list_id, list, list_items }: Props) {
                 </Button>
               )}
 
-              <Select options={sortOptions} value={sortState} onChange={sortHandler} />
-              <Select options={filterOptions} value={filterState} onChange={filterHandler} />
+              <Select instanceId={`${selectSortId}-sort-select`} options={sortOptions} value={sortState} onChange={sortHandler} />
+              <Select instanceId={`${selectSortId}-filter-select`} options={filterOptions} value={filterState} onChange={filterHandler} />
             </LayoutCluster>
 
             {listItems.length > 0 ? (

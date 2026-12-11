@@ -1,7 +1,7 @@
 'use client';
 
 
-import { useState, useEffect, useRef, ChangeEvent } from 'react';
+import { useState, useEffect, useRef, useId } from 'react';
 import { styled } from 'styled-components';
 import { priorityMap, priorityMapToText, sortOptions, filterOptions } from '../utilities/vars';
 import Select from 'react-select'
@@ -73,6 +73,13 @@ export default function ListViewItemForm({ formKey, initialValues, title, onSubm
   const [itemData, setItemData] = useState<Partial<ListItemData>>(initialValues || {});
 
   const formRef = useRef<HTMLFormElement | null>(null);
+  const selectPriorityId = useId();
+
+  useEffect(() => {
+    if (!initialValues) return;
+
+    setItemData(initialValues);
+  }, [initialValues]);
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>): void => {
     if (!formRef.current) return;
@@ -105,7 +112,7 @@ export default function ListViewItemForm({ formKey, initialValues, title, onSubm
       <LayoutStack>
         <h2>{title}</h2>
 
-        <Select options={options} value={
+        <Select instanceId={selectPriorityId} options={options} value={
           options.find(option => {
             const selection = priorityMapToText(itemData.list_item_is_priority ?? false);
             return selection === option.value
