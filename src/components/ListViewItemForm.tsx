@@ -164,7 +164,7 @@ export default function ListViewItemForm({ formKey, initialValues, title, onSubm
           <input
             type="checkbox"
             id="purchased"
-            disabled={itemData?.list_item_is_purchased}
+            checked={itemData?.list_item_is_purchased ?? false}
             onChange={(e) => setItemData(prev => ({ ...prev, list_item_is_purchased: Boolean(e.target.checked) }))}
           />
           Mark as purchased

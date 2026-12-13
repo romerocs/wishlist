@@ -24,6 +24,7 @@ import ListViewItemForm from './ListViewItemForm';
 import useStatus from './_hooks/useStatus';
 import StatusBar, { statusBarReset } from './StatusBar';
 import useStatusBarMessage from './_hooks/useStatusBarMessage';
+import comparators from '@/utilities/comparators';
 
 const EmptyState = styled(AppItem)`
   display: grid;
@@ -50,20 +51,35 @@ interface Props {
 
 function ListViewInner({ list_id, list, list_items }: Props) {
   const [loggedIn, setLoggedIn] = useState(false);
-  const [listItems, setListItems] = useState<ListItemData[]>(() => {
-    const unpurchased = list_items.filter((i) => i.list_item_is_purchased !== true);
-    return unpurchased.sort((a, b) => (a.list_item_is_priority < b.list_item_is_priority ? 1 : -1));
-  });
+
+  const [allItems, setAllItems] = useState<ListItemData[]>(list_items);
+
+  const [sortState, setSortState] = useState<SortOptions>({ value: 'priority_high_low', label: 'Priority: High to Low' });
+  const [filterState, setFilterState] = useState<FilterOptions>({ value: 'notpurchased', label: 'Not Purchased Yet' });
+
+  const visibleItems = (() => {
+    let items = allItems;
+
+    switch (filterState.value) {
+      case 'notpurchased':
+        items = items = items.filter(i => i.list_item_is_purchased !== true);
+        break;
+      case 'purchased':
+        items = items.filter(i => i.list_item_is_purchased === true);
+        break;
+    }
+    //all items falls through untouched
+
+    return [...items].sort(comparators[sortState.value]);
+  })();
 
   const [currentItem, setCurrentItem] = useState<ListItemData | null>(null);
-  const [currentItemIndex, setCurrentItemIndex] = useState(0);
 
   const deleteModalRef = useRef<HTMLDialogElement>(null);
   const sidePaneEditRef = useRef<HTMLDialogElement>(null);
   const sidePaneAddRef = useRef<HTMLDialogElement>(null);
 
-  const [sortState, setSortState] = useState<SortOptions>({ value: 'priority_high_low', label: 'Priority: High to Low' });
-  const [filterState, setFilterState] = useState<FilterOptions>({ value: 'notpurchased', label: 'Not Purchased Yet' });
+
 
   const [formSession, setFormSession] = useState(0);
 
@@ -94,9 +110,9 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
     const { error } = await supabase.from('list_items').delete().eq('id', currentItem.id);
     if (!error) {
-      const updated = [...listItems];
-      updated.splice(currentItemIndex, 1);
-      setListItems(updated);
+      setAllItems(prev => {
+        return prev.filter(i => i.id !== currentItem.id);
+      });
       deleteModalRef.current?.close();
     } else {
       console.error(error);
@@ -110,11 +126,12 @@ function ListViewInner({ list_id, list, list_items }: Props) {
       .eq('id', formData.id);
 
     if (!error && formData.id && formData.list_id && formData.list_item_name) {
-      const listItemsUpdated = [...listItems];
 
-      listItemsUpdated[currentItemIndex] = formData as ListItemData;
-
-      setListItems(listItemsUpdated);
+      setAllItems(prev => {
+        return prev.map(i => {
+          return i.id === formData.id ? { ...i, ...formData } : i;
+        })
+      });
 
       sidePaneEditRef.current?.close();
 
@@ -133,7 +150,7 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     if (!error && data) {
       const [listItemData] = data;
 
-      setListItems((prev) => [listItemData, ...prev]);
+      setAllItems((prev) => [listItemData, ...prev]);
 
       sidePaneAddRef.current?.close();
     } else {
@@ -143,10 +160,10 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
   async function handlePriorityChange(index: number, value: PriorityValue) {
     const updatedPriority = priorityMap[value];
-    const item = { ...listItems[index], list_item_is_priority: updatedPriority };
-    const updated = [...listItems];
+    const item = { ...allItems[index], list_item_is_priority: updatedPriority };
+    const updated = [...allItems];
     updated[index] = item;
-    setListItems(updated);
+    setAllItems(updated);
 
     const { error } = await supabase
       .from('list_items')
@@ -155,9 +172,11 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     if (error) console.error(error);
   }
 
-  function openDeleteListItemModal(itemIndex: number) {
-    setCurrentItem(listItems[itemIndex]);
-    setCurrentItemIndex(itemIndex);
+  function openDeleteListItemModal(itemId: number) {
+
+    const currentItem: ListItemData | undefined = allItems.find(item => item.id === itemId);
+
+    setCurrentItem(currentItem ? { ...currentItem } : null);
     deleteModalRef.current?.showModal();
   }
 
@@ -167,72 +186,22 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     sidePaneAddRef.current?.showModal();
   }
 
-  function openEditListPane(itemIndex: number) {
+  function openEditListPane(itemId: number) {
     setFormSession((n) => n + 1);
 
-    setCurrentItem({ ...listItems[itemIndex] });
+    const currentItem: ListItemData | undefined = allItems.find(item => item.id === itemId);
+
+    setCurrentItem(currentItem ? { ...currentItem } : null);
 
     sidePaneEditRef.current?.showModal();
   }
 
   function sortHandler(selection: SingleValue<SortOptions>) {
-    if (!selection) return;
-
-    const { value: sortType } = selection;
-
-    let sortedItems: ListItemData[] = [...listItems];
-
-    switch (sortType) {
-      case 'priority_low_high':
-        sortedItems.sort((a, b) => {
-          return Number(a.list_item_is_priority) - Number(b.list_item_is_priority);
-        });
-        break;
-      case 'priority_high_low':
-        sortedItems.sort((a, b) => {
-          return a.list_item_is_priority < b.list_item_is_priority ? 1 : -1;
-        });
-        break;
-      case 'price_high_low':
-        sortedItems.sort((a, b) => {
-          return Number(a.list_item_price) < Number(b.list_item_price)
-            ? 1
-            : -1;
-        });
-        break;
-      case 'price_low_high':
-        sortedItems.sort((a, b) => {
-          return Number(a.list_item_price) - Number(b.list_item_price);
-        });
-        break;
-    }
-
-    setListItems(sortedItems);
-    setSortState(selection);
+    if (selection) setSortState(selection);
   }
 
   function filterHandler(selection: SingleValue<FilterOptions>) {
-    if (!selection) return;
-
-    const { value: filterType } = selection;
-
-    let filteredItems: ListItemData[] | undefined;
-
-    switch (filterType) {
-      case 'notpurchased':
-        filteredItems = listItems.filter(item => {
-          return !!item.list_item_is_purchased;
-        });
-        break;
-      case 'purchased':
-        filteredItems = listItems.filter(item => {
-          return item.list_item_is_purchased === true;
-        });
-        break;
-    }
-
-    setListItems(filteredItems);
-    setFilterState(selection);
+    if (selection) setFilterState(selection);
   }
 
   return (
@@ -282,14 +251,14 @@ function ListViewInner({ list_id, list, list_items }: Props) {
               <Select instanceId={`${selectSortId}-filter-select`} options={filterOptions} value={filterState} onChange={filterHandler} />
             </LayoutCluster>
 
-            {listItems.length > 0 ? (
-              listItems.map((item, index) => (
+            {visibleItems.length > 0 ? (
+              visibleItems.map((item, index) => (
                 <ListViewItem
                   key={item.id}
                   item={item}
                   index={index}
                   logged_in={loggedIn}
-                  onEdit={() => openEditListPane(index)}
+                  onEdit={() => openEditListPane(item.id)}
                   onDelete={openDeleteListItemModal}
                 />
               ))
