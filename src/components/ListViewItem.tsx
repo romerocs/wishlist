@@ -34,13 +34,12 @@ import type { ListItemData } from './ListView';
 
 interface Props {
   item: ListItemData;
-  index: number;
   logged_in: boolean;
-  onEdit: (index: number) => void;
-  onDelete: (index: number) => void;
+  onEdit: (id: number) => void;
+  onDelete: (id: number) => void;
 }
 
-export default function ListViewItem({ item, index, logged_in, onEdit, onDelete }: Props) {
+export default function ListViewItem({ item, logged_in, onEdit, onDelete }: Props) {
   const priority = priorityMapToText(item.list_item_is_priority) as PriorityValue | undefined;
   const href = toSafeHttpUrl(item.list_item_url);
 
@@ -49,8 +48,8 @@ export default function ListViewItem({ item, index, logged_in, onEdit, onDelete 
       <header>
         <LayoutCluster>
           {priority}
-          {logged_in && <ButtonEdit onClick={() => onEdit(index)} />}
-          {logged_in && <ButtonDelete onClick={() => onDelete(index)} />}
+          {logged_in && <ButtonEdit onClick={() => onEdit(item.id)} />}
+          {logged_in && <ButtonDelete onClick={() => onDelete(item.id)} />}
         </LayoutCluster>
       </header>
       <div className="body">

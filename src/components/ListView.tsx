@@ -15,7 +15,6 @@ import Modal from './Modal';
 import SVGPlus from './SVGPlus';
 import SVGTrash from './SVGTrash';
 import SidePane from './SidePane';
-import PriorityDropdown from './PriorityDropdown';
 import AppItem from './AppItem';
 import { AppProvider } from './store';
 import type { PriorityValue } from './store';
@@ -62,7 +61,7 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
     switch (filterState.value) {
       case 'notpurchased':
-        items = items = items.filter(i => i.list_item_is_purchased !== true);
+        items = items.filter(i => i.list_item_is_purchased !== true);
         break;
       case 'purchased':
         items = items.filter(i => i.list_item_is_purchased === true);
@@ -79,8 +78,6 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   const sidePaneEditRef = useRef<HTMLDialogElement>(null);
   const sidePaneAddRef = useRef<HTMLDialogElement>(null);
 
-
-
   const [formSession, setFormSession] = useState(0);
 
   const [status, setStatus] = useStatus();
@@ -93,7 +90,6 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     statusBarReset(setStatus, setStatusBarMessage);
   };
 
-
   useEffect(() => {
     async function init() {
       const { data } = await supabase.auth.getSession();
@@ -101,7 +97,6 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     }
     init();
   }, []);
-
 
   async function deleteListItemSubmit(e: React.SubmitEvent<HTMLFormElement>): Promise<void> {
     e.preventDefault();
@@ -174,9 +169,9 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
   function openDeleteListItemModal(itemId: number) {
 
-    const currentItem: ListItemData | undefined = allItems.find(item => item.id === itemId);
+    const currentItemToDelete: ListItemData | undefined = allItems.find(item => item.id === itemId);
 
-    setCurrentItem(currentItem ? { ...currentItem } : null);
+    setCurrentItem(currentItemToDelete ? { ...currentItemToDelete } : null);
     deleteModalRef.current?.showModal();
   }
 
@@ -189,9 +184,9 @@ function ListViewInner({ list_id, list, list_items }: Props) {
   function openEditListPane(itemId: number) {
     setFormSession((n) => n + 1);
 
-    const currentItem: ListItemData | undefined = allItems.find(item => item.id === itemId);
+    const currentItemToEdit: ListItemData | undefined = allItems.find(item => item.id === itemId);
 
-    setCurrentItem(currentItem ? { ...currentItem } : null);
+    setCurrentItem(currentItemToEdit ? { ...currentItemToEdit } : null);
 
     sidePaneEditRef.current?.showModal();
   }
@@ -248,18 +243,17 @@ function ListViewInner({ list_id, list, list_items }: Props) {
               )}
 
               <Select instanceId={`${selectSortId}-sort-select`} options={sortOptions} value={sortState} onChange={sortHandler} />
-              <Select instanceId={`${selectSortId}-filter-select`} options={filterOptions} value={filterState} onChange={filterHandler} />
+              <Select instanceId={`${selectFilterId}-filter-select`} options={filterOptions} value={filterState} onChange={filterHandler} />
             </LayoutCluster>
 
             {visibleItems.length > 0 ? (
-              visibleItems.map((item, index) => (
+              visibleItems.map((item) => (
                 <ListViewItem
                   key={item.id}
                   item={item}
-                  index={index}
                   logged_in={loggedIn}
                   onEdit={() => openEditListPane(item.id)}
-                  onDelete={openDeleteListItemModal}
+                  onDelete={() => openDeleteListItemModal(item.id)}
                 />
               ))
             ) : (
