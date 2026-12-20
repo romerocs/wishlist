@@ -1,5 +1,3 @@
-'use client';
-
 export default function SVGClose() {
   return (
     <svg

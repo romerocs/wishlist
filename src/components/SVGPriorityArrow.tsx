@@ -1,5 +1,3 @@
-'use client';
-
 type Priority = 'high' | 'low';
 
 interface Props {

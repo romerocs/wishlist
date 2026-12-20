@@ -2,6 +2,10 @@ html {
   font-family: var(--body);
 }
 
+body {
+  background-color: var(--gray-3);
+}
+
 main {
   min-height: 100vh;
 }

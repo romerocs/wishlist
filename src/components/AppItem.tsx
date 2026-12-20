@@ -12,7 +12,7 @@ const AppItemStyle = styled.div`
 
   color: var(--text-color);
   border: 1px solid var(--app-item-border-color);
-  background-color: var(--app-item-background-color, var(--gray-3));
+  background-color: var(--white);
   border-radius: var(--app-item-border-radius);
   box-shadow: var(--app-item-box-shadow) transparent;
   transition: all 200ms linear;

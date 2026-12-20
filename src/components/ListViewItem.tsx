@@ -7,6 +7,20 @@ import LayoutCluster from './LayoutCluster';
 import AppItem from './AppItem';
 import ButtonLink from './ButtonLink';
 import { toSafeHttpUrl } from '../utilities/url';
+import SVGFlag from './SVGFlag';
+
+const PriorityTag = styled.div<{ $priority: 'high' | "low" }>`
+  padding: 9px;
+  line-height: 1;
+  background-color: var(--priority-${props => props.$priority}-bg);
+  border-radius: var(--border-radius-2x);
+  text-transform: capitalize;
+  font-size: var(--s-1);
+
+  svg {
+    color: var(--priority-${props => props.$priority});
+  }
+`;
 
 const ListItemStyle = styled(AppItem)`
   header {
@@ -25,6 +39,7 @@ const PriceButton = styled.a`
   line-height: 1;
   gap: 10px;
 `;
+
 import ButtonDelete from './ButtonDelete';
 import ButtonEdit from './ButtonEdit';
 import SVGArrowRight from './SVGArrowRight';
@@ -47,7 +62,13 @@ export default function ListViewItem({ item, logged_in, onEdit, onDelete }: Prop
     <ListItemStyle className="list-item">
       <header>
         <LayoutCluster>
-          {priority}
+          {priority && <PriorityTag $priority={priority}>
+            <LayoutCluster gap='6px'>
+              <SVGFlag />
+              {priority}
+            </LayoutCluster>
+          </PriorityTag>}
+
           {logged_in && <ButtonEdit onClick={() => onEdit(item.id)} />}
           {logged_in && <ButtonDelete onClick={() => onDelete(item.id)} />}
         </LayoutCluster>

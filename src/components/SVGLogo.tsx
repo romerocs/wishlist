@@ -1,5 +1,3 @@
-'use client';
-
 import { styled } from 'styled-components';
 
 const SVGLogoStyle = styled.svg`

@@ -1,5 +1,3 @@
-'use client';
-
 export default function SVGTrash() {
   return (
     <svg width="10" viewBox="0 0 8.3 9.2">
