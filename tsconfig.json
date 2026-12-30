@@ -15,7 +15,6 @@
     "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
-    "allowSyntheticDefaultImports": true,
     "incremental": true,
     "plugins": [
       {

@@ -7,6 +7,7 @@ import { priorityMap, priorityMapToText, sortOptions, filterOptions } from '../u
 import Select from 'react-select'
 import Button from './Button';
 import LayoutStack from './LayoutStack';
+import LayoutCluster from './LayoutCluster';
 import ActionItem from './ActionItem';
 import type { ListItemData } from './ListView';
 import { toSafeHttpUrl } from '../utilities/url';
@@ -31,36 +32,33 @@ const PriceField = styled.div`
   }
 `;
 
-const PurchasedCheckbox = styled(ActionItem)`
-  --purchased-checkbox-color: var(--grass-green);
-  --color-hollow-button-border: var(--purchased-checkbox-color);
-  position: relative;
-  color: var(--hunter-green);
-  padding: var(--s1) var(--action-item-inline-padding);
-  gap: 8px;
+const PurchasedToggle = styled.span<{ $checked: boolean }>`
+    position: relative;
+    width: 40px;
+    height: 25px;
+    border-radius: 30px;
+    border: none;
+    transition: all 600ms ease;
+    box-shadow: 0 0 0 0px rgb(255 255 255 / 0.5);
+    transition: all 600ms ease-in-out;
+    padding: 0;
+    background-color: var(--${props => props.$checked ? 'lime-green' : 'gray-15'});
 
-  input {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 15px;
-    height: 15px;
-    border-radius: 15px;
-    border: 1px solid var(--purchased-checkbox-color);
-  }
-
-  input::before {
-    content: "";
-    display: block;
-    background-image: var(--icon-checkmark);
-    background-size: 90%;
-    background-color: var(--purchased-checkbox-color);
-    opacity: 0;
-  }
-
-  input:checked::before {
-    opacity: 1;
-  }
+    &:before {
+      content: "";
+      width: 15px;
+      height: 15px;
+      border-radius: 12px;
+      background-color: white;
+      position: absolute;
+      top: 50%;
+      right: 0;
+      translate: ${props => props.$checked ? '-5px' : '-20px'} -50%;
+      transition: translate 600ms ease;
+    }
 `;
+
+
 
 interface Props {
   formKey?: string;
@@ -74,6 +72,8 @@ export default function ListViewItemForm({ formKey, initialValues, title, onSubm
 
   const formRef = useRef<HTMLFormElement | null>(null);
   const selectPriorityId = useId();
+
+  console.log('rendered');
 
   useEffect(() => {
     if (!initialValues) return;
@@ -160,15 +160,13 @@ export default function ListViewItemForm({ formKey, initialValues, title, onSubm
             onChange={(e) => setItemData(prev => ({ ...prev, list_item_description: e.target.value }))}
           />
         </div>
-        <PurchasedCheckbox>
-          <input
-            type="checkbox"
-            id="purchased"
-            checked={itemData?.list_item_is_purchased ?? false}
-            onChange={(e) => setItemData(prev => ({ ...prev, list_item_is_purchased: Boolean(e.target.checked) }))}
-          />
-          Mark as purchased
-        </PurchasedCheckbox>
+
+        <button id='purchased' type="button" role="switch" aria-checked={itemData?.list_item_is_purchased ?? false} onClick={(e) => setItemData(prev => ({ ...prev, list_item_is_purchased: !prev.list_item_is_purchased }))}>
+          <LayoutCluster gap='8px' justify='center'>
+            <PurchasedToggle $checked={itemData?.list_item_is_purchased ?? false} />
+            <span>Mark as purchased</span>
+          </LayoutCluster>
+        </button>
         <Button type="submit">
           Save
         </Button>

@@ -255,17 +255,21 @@ The site is deployed to Netlify. Netlify detects Next.js and deploys it with its
 
 - Modal fixes
   - update to use Radix modal
+  - change sidepanes to modals
+  - Move forms to separate components
+  - move message component to modal 
   - ~~update to be fixed positioned~~
 
 - ~~Loading states for all updates~~
   - ~~idle, success, error, loading, ~~
 
 Error Handling (client and server)
-
+- move error 
 - Add a "back button" or some wayfinding element to return to list view (view all lists)
 
 - Filters
   - update to use Radix primitives
+  - sort not working properly, especiallly when adding new item
 
 - Sign out button, move out of dropdown
 
@@ -276,7 +280,7 @@ Error Handling (client and server)
   - fixed and scrollable
   - add gradient to price button
   - make price button shiny like the logo, on hover, the "shine" shifts slightly, maybe expands slightly?
-- make sidebar fixed and scrollable (add gradient)
+- change all sidepanes to modals
 - (low priority) animated sorting / filtering (try isotope)
 - limit number of characters in title
 - limit number of characters in info window

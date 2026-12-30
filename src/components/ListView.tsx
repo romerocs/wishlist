@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect, useRef, useId } from 'react';
+import { useScrollLock } from '@reactuses/core';
 import { styled } from 'styled-components';
 import supabase from '../utilities/supabase';
-import { priorityMap, priorityMapToText, sortOptions, filterOptions } from '../utilities/vars';
+import { sortOptions, filterOptions } from '../utilities/vars';
 import Select, { SingleValue } from 'react-select';
 import Button from './Button';
 import LayoutStack from './LayoutStack';
@@ -15,8 +16,7 @@ import SVGTrash from './SVGTrash';
 import SidePane from './SidePane';
 import AppItem from './AppItem';
 import { AppProvider } from './store';
-import type { PriorityValue } from './store';
-import { type ListItemData, type SortOptionValue, type SortOptionLabel, type SortOptions, FilterOptions } from './types';
+import { type ListItemData, type SortOptions, FilterOptions } from './types';
 import ListViewItemForm from './ListViewItemForm';
 import useStatus from './_hooks/useStatus';
 import StatusBar, { statusBarReset } from './StatusBar';
@@ -101,18 +101,28 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
     if (!currentItem) return;
 
+    setStatus('loading');
+
     const { error } = await supabase.from('list_items').delete().eq('id', currentItem.id);
     if (!error) {
       setAllItems(prev => {
         return prev.filter(i => i.id !== currentItem.id);
       });
       deleteModalRef.current?.close();
+
+      setStatus('success');
+      setStatusBarMessage('List Item Deleted!');
     } else {
       console.error(error);
+      setStatus('error');
+      setStatusBarMessage('Sorry, there has been an error. Try refreshing the app.');
     }
   }
 
   async function editListItemSubmit(formData: Partial<ListItemData>) {
+
+    setStatus('loading');
+
     const { error } = await supabase
       .from('list_items')
       .update(formData)
@@ -128,8 +138,13 @@ function ListViewInner({ list_id, list, list_items }: Props) {
 
       sidePaneEditRef.current?.close();
 
+      setStatus('success');
+      setStatusBarMessage('List Item Updated!');
+
     } else {
-      console.error(error);
+      setStatus('error');
+      setStatusBarMessage('Sorry, there has been an error. Try refreshing the app.');
+      sidePaneEditRef.current?.close();
     }
   }
 
@@ -137,6 +152,8 @@ function ListViewInner({ list_id, list, list_items }: Props) {
     if (!formData.list_id) {
       throw new Error('List ID cannot be empty');
     }
+
+    setStatus('loading');
 
     const { data, error } = await supabase.from('list_items').insert(formData).select();
 
@@ -146,23 +163,14 @@ function ListViewInner({ list_id, list, list_items }: Props) {
       setAllItems((prev) => [listItemData, ...prev]);
 
       sidePaneAddRef.current?.close();
+
+      setStatus('success');
+      setStatusBarMessage('List Item Added!');
     } else {
       console.error(error);
+      setStatus('error');
+      setStatusBarMessage('Sorry, there has been an error. Try refreshing the app.');
     }
-  }
-
-  async function handlePriorityChange(index: number, value: PriorityValue) {
-    const updatedPriority = priorityMap[value];
-    const item = { ...allItems[index], list_item_is_priority: updatedPriority };
-    const updated = [...allItems];
-    updated[index] = item;
-    setAllItems(updated);
-
-    const { error } = await supabase
-      .from('list_items')
-      .update({ list_item_is_priority: updatedPriority })
-      .eq('id', item.id);
-    if (error) console.error(error);
   }
 
   function openDeleteListItemModal(itemId: number) {

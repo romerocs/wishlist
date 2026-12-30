@@ -13,13 +13,14 @@ const ActionItemStyle = styled.div`
   height: 32px;
   display: flex;
   justify-content: center;
-  align-items: center;
+  aspect-ratio: 1 / 1;
 
   & > * {
-    padding-inline: var(--action-item-inline-padding);
     line-height: 1;
     width: 100%;
     color: inherit;
+    display: grid;
+    place-content: center;
   }
 `;
 
