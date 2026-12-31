@@ -9,6 +9,14 @@ export const priorityMap: Record<string, boolean> = {
 
 export const sortOptions: SortOptions[] = [
 	{
+		'value': 'when_added_newest_oldest',
+		'label': 'When Added: Newest to Oldest'
+	},
+	{
+		'value': 'when_added_oldest_newest',
+		'label': 'When Added: Oldest to Newest'
+	},
+	{
 		'value': 'priority_high_low',
 		'label': 'Priority: High to Low'
 	},

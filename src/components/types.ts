@@ -1,4 +1,5 @@
 interface ListItemData {
+  created_at: string;
   id: number;
   list_id: number;
   list_item_name: string;
@@ -9,8 +10,8 @@ interface ListItemData {
   list_item_is_purchased: boolean;
 }
 
-type SortOptionValue = 'priority_high_low' | 'priority_low_high' | 'price_high_low' | 'price_low_high';
-type SortOptionLabel = 'Priority: High to Low' | 'Priority: Low to High' | 'Price: High to Low' | 'Price: Low to High';
+type SortOptionValue = 'priority_high_low' | 'priority_low_high' | 'price_high_low' | 'price_low_high' | 'when_added_newest_oldest' | 'when_added_oldest_newest';
+type SortOptionLabel = 'Priority: High to Low' | 'Priority: Low to High' | 'Price: High to Low' | 'Price: Low to High' | 'When Added: Newest to Oldest' | 'When Added: Oldest to Newest';
 interface SortOptions {
   value: SortOptionValue;
   label: SortOptionLabel;

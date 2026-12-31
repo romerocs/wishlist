@@ -47,11 +47,12 @@ interface Props {
 }
 
 function ListViewInner({ list_id, list, list_items }: Props) {
+
   const [loggedIn, setLoggedIn] = useState(false);
 
   const [allItems, setAllItems] = useState<ListItemData[]>(list_items);
 
-  const [sortState, setSortState] = useState<SortOptions>({ value: 'priority_high_low', label: 'Priority: High to Low' });
+  const [sortState, setSortState] = useState<SortOptions>({ value: 'when_added_newest_oldest', label: 'When Added: Newest to Oldest' });
   const [filterState, setFilterState] = useState<FilterOptions>({ value: 'notpurchased', label: 'Not Purchased Yet' });
 
   const visibleItems = (() => {
@@ -211,7 +212,6 @@ function ListViewInner({ list_id, list, list_items }: Props) {
       {/* Delete confirmation modal */}
       <Modal ref={deleteModalRef}>
         <form onSubmit={deleteListItemSubmit}>
-
           <LayoutStack gap="var(--s4)" style={{ textAlign: 'center' }}>
             <p>
               Delete <b>{currentItem?.list_item_name}</b>?
