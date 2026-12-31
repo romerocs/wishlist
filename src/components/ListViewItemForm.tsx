@@ -73,8 +73,6 @@ export default function ListViewItemForm({ formKey, initialValues, title, onSubm
   const formRef = useRef<HTMLFormElement | null>(null);
   const selectPriorityId = useId();
 
-  console.log('rendered');
-
   useEffect(() => {
     if (!initialValues) return;
 
